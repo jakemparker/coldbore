@@ -83,7 +83,8 @@ final class Scope {
     var magnificationRange: (min: Double, max: Double)? { parseMagnification(magnification) }
 
     var bdcCalibratedPower: Double {
-        bdcCalibratedMagnification > 0 ? bdcCalibratedMagnification : (magnificationRange?.max ?? 1)
+        bdcCalibratedMagnification > 0 ? bdcCalibratedMagnification
+            : (bdcReticle.calibratedPower ?? magnificationRange?.max ?? 1)
     }
 
     var adjustmentUnit: AngularUnit {

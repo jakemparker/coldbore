@@ -34,6 +34,12 @@ enum SampleData {
         var changed = false
         for scope in scopes where scope.bdcReticle == .none {
             let reticle = scope.reticle.lowercased()
+            if "\(scope.model) \(scope.reticle)".lowercased().contains("ar-bdc3") {
+                scope.bdcReticle = .arBDC3
+                if scope.reticle.isEmpty { scope.reticle = BDCReticle.arBDC3.displayName }
+                changed = true
+                continue
+            }
             // Vortex hunting models named "… BDC" ship with Dead-Hold; AR-BDC and other brands' BDCs differ.
             let deadHoldModel = scope.manufacturer == "Vortex" && scope.model.hasSuffix(" BDC")
             if reticle.contains("dead-hold") || reticle.contains("deadhold") || deadHoldModel {

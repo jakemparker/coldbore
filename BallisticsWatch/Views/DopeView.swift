@@ -105,8 +105,9 @@ private struct BDCLine: View {
     let point: TrajectoryPoint
 
     var body: some View {
-        let marks = profile.bdcReticle.elevationMarks
-        let hold = BDCHold.compute(correctionMOA: point.elevation(.moa), marks: marks, scale: 1, rangeYd: point.rangeYd)
+        let reticle = profile.bdcReticle
+        let hold = BDCHold.compute(correction: point.elevation(reticle.unit), unit: reticle.unit,
+                                   marks: reticle.elevationMarks, scale: 1, rangeYd: point.rangeYd)
         if let hold {
             let miss = abs(hold.missInches) < 0.5 ? "" : " \(hold.missInches > 0 ? "↑" : "↓")\(abs(hold.missInches).formatted(.number.precision(.fractionLength(1))))″"
             HStack(spacing: 4) {
@@ -115,7 +116,8 @@ private struct BDCLine: View {
                     .font(.system(size: 12, weight: .semibold))
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
-                Text("\(profile.bdcCalibratedPower.formatted())x").font(.system(size: 10)).foregroundStyle(.secondary)
+                Text(reticle.firstFocalPlane ? "FFP" : "\(profile.bdcCalibratedPower.formatted())x")
+                    .font(.system(size: 10)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 6).padding(.vertical, 3)
             .background(.orange.opacity(0.15), in: Capsule())

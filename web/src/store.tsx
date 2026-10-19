@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { AngularUnit, DragModel } from './ballistics/solver'
 import type { BDCReticle } from './ballistics/bdc'
 import { cartridges, rifles, scopes, type CartridgePreset, type RiflePreset, type ScopePreset } from './data/library'
-import { parseMagnification } from './ballistics/bdc'
+import { parseMagnification, reticle } from './ballistics/bdc'
 
 export interface Rifle {
   id: string; name: string; manufacturer: string; model: string; caliber: string
@@ -47,7 +47,7 @@ export const newScope = (p?: ScopePreset): Scope => ({
   id: uid(), name: p ? `${p.manufacturer} ${p.model} ${p.magnification}` : '', manufacturer: p?.manufacturer ?? '',
   model: p?.model ?? '', magnification: p?.magnification ?? '', unit: p?.unit ?? 'MOA', clickValue: p?.clickValue ?? 0.25,
   sightHeightIn: p?.sightHeightIn ?? 1.5, maxElevation: p?.elevationTravel ?? 0,
-  reticle: p?.bdc ? 'Vortex Dead-Hold BDC (MOA)' : '', bdc: p?.bdc ?? '', bdcCalibratedMagnification: 0, notes: '',
+  reticle: p?.bdc ? reticle(p.bdc).name : '', bdc: p?.bdc ?? '', bdcCalibratedMagnification: 0, notes: '',
 })
 export const newCartridge = (p?: CartridgePreset): Cartridge => ({
   id: uid(), name: p ? `${p.manufacturer} ${p.weightGr} gr ${p.bullet}` : '', manufacturer: p?.manufacturer ?? '',
@@ -115,7 +115,8 @@ export const cartridgeSummary = (c: Cartridge) => `${c.bulletWeightGr} gr · ${c
 
 export const clickStep = (s: Scope) => (s.clickValue > 0 ? s.clickValue : s.unit === 'MRAD' ? 0.1 : 0.25)
 export const bdcCalibratedPower = (s: Scope) =>
-  s.bdcCalibratedMagnification > 0 ? s.bdcCalibratedMagnification : (parseMagnification(s.magnification)?.max ?? 1)
+  s.bdcCalibratedMagnification > 0 ? s.bdcCalibratedMagnification
+    : (reticle(s.bdc).calibratedPower ?? parseMagnification(s.magnification)?.max ?? 1)
 
 export function profileParts(d: Data, p: Profile | undefined) {
   return {

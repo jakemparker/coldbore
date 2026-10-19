@@ -1,3 +1,4 @@
+import { isKnownReticle } from './ballistics/bdc'
 import { clampMaxRange, uid, type Cartridge, type Data, type Profile, type Rifle, type Scope } from './store'
 
 export interface BackupFile {
@@ -37,7 +38,7 @@ export function parseBackup(text: string): Data {
     id: str(s.id, uid()), name: str(s.name), manufacturer: str(s.manufacturer), model: str(s.model), magnification: str(s.magnification),
     unit: s.unit === 'MRAD' ? 'MRAD' : 'MOA', clickValue: num(s.clickValue, s.unit === 'MRAD' ? 0.1 : 0.25),
     sightHeightIn: num(s.sightHeightIn, 1.5), maxElevation: num(s.maxElevation, 0), reticle: str(s.reticle),
-    bdc: s.bdc === 'deadHoldBDC' ? 'deadHoldBDC' : '', bdcCalibratedMagnification: num(s.bdcCalibratedMagnification, 0), notes: str(s.notes),
+    bdc: isKnownReticle(s.bdc) ? s.bdc : '', bdcCalibratedMagnification: num(s.bdcCalibratedMagnification, 0), notes: str(s.notes),
   }))
   const cartridges: Cartridge[] = arr(d.cartridges).map((c) => ({
     id: str(c.id, uid()), name: str(c.name), manufacturer: str(c.manufacturer), caliber: str(c.caliber), bulletName: str(c.bulletName),

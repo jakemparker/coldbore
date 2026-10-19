@@ -148,7 +148,8 @@ struct ARSetupTests {
 
     @Test func arBDCScopeIsNotTreatedAsDeadHold() {
         let preset = EquipmentLibrary.scopes.first { $0.model == "Strike Eagle AR-BDC3" }!
-        #expect(preset.bdc == .none)
+        #expect(preset.bdc == .arBDC3)
+        #expect(preset.bdc != .deadHoldMOA)
         #expect(preset.clickValue == 0.5)
     }
 }
@@ -198,5 +199,28 @@ struct CrownAcceleratorTests {
         t += 0.5; acc.update(raw: 1, time: t, wrapSpan: 1000, range: range)
         for _ in 0..<50 { t += 0.5; acc.update(raw: 1 - 0.5, time: t, wrapSpan: 1000, range: range) }
         #expect(acc.value >= range.lowerBound)
+    }
+}
+
+struct ReticleCatalogTests {
+    @Test func catalogIsWellFormed() {
+        let all = BDCReticle.allCases
+        #expect(Set(all.map(\.rawValue)).count == all.count, "duplicate reticle ids")
+        for r in all where r != .none {
+            #expect(r.elevationMarks.first?.value == 0, "\(r.displayName) elevation must start at center")
+            #expect(r.windageMarks.first?.value == 0, "\(r.displayName) windage must start at center")
+            #expect(zip(r.elevationMarks, r.elevationMarks.dropFirst()).allSatisfy { $0.value < $1.value }, "\(r.displayName) elevation not ascending")
+            #expect(zip(r.windageMarks, r.windageMarks.dropFirst()).allSatisfy { $0.value < $1.value }, "\(r.displayName) windage not ascending")
+            #expect(!r.source.isEmpty, "\(r.displayName) needs a source")
+            #expect(BDCReticle(rawValue: r.rawValue) == r)
+        }
+    }
+
+    @Test func milReticleHoldsUseMils() {
+        // 3.0 mil needed at 500 yd on a 1-mil-spaced reticle lands exactly on the 3rd mark.
+        let marks = (0...5).map { BDCReticle.Mark(name: "\($0) mil", value: Double($0)) }
+        let hold = BDCHold.compute(correction: 3.0, unit: .mrad, marks: marks, scale: 1, rangeYd: 500)!
+        #expect(hold.markName == "3 mil")
+        #expect(abs(hold.missInches) < 0.01)
     }
 }

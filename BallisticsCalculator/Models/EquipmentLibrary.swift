@@ -116,9 +116,9 @@ enum EquipmentLibrary {
         .init(manufacturer: "Vortex", model: "Venom", magnification: "5-25x56", unit: .mrad, clickValue: 0.1, elevationTravel: 0, sightHeightIn: 1.5),
         .init(manufacturer: "Vortex", model: "Strike Eagle", magnification: "5-25x56", unit: .mrad, clickValue: 0.1, elevationTravel: 0, sightHeightIn: 1.5),
         // AR-15 optics sit higher over the bore (typical cantilever mount ≈ 2.6″).
-        .init(manufacturer: "Vortex", model: "Strike Eagle AR-BDC3", magnification: "1-8x24", unit: .moa, clickValue: 0.5, elevationTravel: 140, sightHeightIn: 2.6),
-        .init(manufacturer: "Vortex", model: "Strike Eagle AR-BDC3", magnification: "1-6x24", unit: .moa, clickValue: 0.5, elevationTravel: 0, sightHeightIn: 2.6),
-        .init(manufacturer: "Vortex", model: "Diamondback Tactical", magnification: "6-24x50", unit: .moa, clickValue: 0.25, elevationTravel: 65, sightHeightIn: 1.5),
+        .init(manufacturer: "Vortex", model: "Strike Eagle AR-BDC3", magnification: "1-8x24", unit: .moa, clickValue: 0.5, elevationTravel: 140, sightHeightIn: 2.6, bdc: .arBDC3),
+        .init(manufacturer: "Vortex", model: "Strike Eagle AR-BDC3", magnification: "1-6x24", unit: .moa, clickValue: 0.5, elevationTravel: 0, sightHeightIn: 2.6, bdc: .arBDC3),
+        .init(manufacturer: "Vortex", model: "Diamondback Tactical", magnification: "6-24x50", unit: .moa, clickValue: 0.25, elevationTravel: 65, sightHeightIn: 1.5, bdc: .ebr2cMOA),
         .init(manufacturer: "Vortex", model: "Diamondback BDC", magnification: "4-12x40", unit: .moa, clickValue: 0.25, elevationTravel: 60, sightHeightIn: 1.5, bdc: .deadHoldMOA),
         .init(manufacturer: "Vortex", model: "Crossfire II BDC", magnification: "4-12x40", unit: .moa, clickValue: 0.25, elevationTravel: 50, sightHeightIn: 1.5, bdc: .deadHoldMOA),
         .init(manufacturer: "Leupold", model: "Mark 5HD", magnification: "5-25x56", unit: .mrad, clickValue: 0.1, elevationTravel: 35, sightHeightIn: 1.6),

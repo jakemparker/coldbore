@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { densityAltitudeFt, elevation, fromRadians, unitLabel, windage, type TrajectoryPoint } from '../ballistics/solver'
-import { computeHold, elevationMarks, parseMagnification, windageMarks } from '../ballistics/bdc'
+import { computeHold, drawingExtent, parseMagnification, reticle as reticleSpec, type ReticleSpec } from '../ballistics/bdc'
 import {
   bdcCalibratedPower, cartridgeSummary, clickStep, displayCartridge, displayRifle, displayScope, profileName, profileParts,
   rangeUnitAbbr, rifleSummary, scopeSummary, toDisplay, toYards, useStore, clampMaxRange, type Scope,
@@ -153,12 +153,15 @@ function BDCHoldSection({ scope, point }: { scope: Scope; point: TrajectoryPoint
   const range = parseMagnification(scope.magnification) ?? { min: bdcCalibratedPower(scope), max: bdcCalibratedPower(scope) }
   const calibrated = bdcCalibratedPower(scope)
   const power = Math.min(Math.max(session.bdcMagnification ?? calibrated, range.min), range.max)
-  const scale = calibrated / power
-  const elevMOA = elevation(point, 'MOA')
-  const windMOA = windage(point, 'MOA')
-  const elev = computeHold(elevMOA, elevationMarks(scope.bdc), scale, point.rangeYd)!
-  const w = computeHold(Math.abs(windMOA), windageMarks(scope.bdc), scale, point.rangeYd)
-  const windHold = w && w.markName !== 'Crosshair' ? w : null
+  const spec = reticleSpec(scope.bdc)
+  const scale = spec.ffp ? 1 : calibrated / power
+  const elevMOA = elevation(point, spec.unit)
+  const windMOA = windage(point, spec.unit)
+  const elev = computeHold(elevMOA, spec.unit, spec.elevationMarks, scale, point.rangeYd)!
+  const w = computeHold(Math.abs(windMOA), spec.unit, spec.windageMarks, scale, point.rangeYd)
+  const hasWindMarks = spec.windageMarks.length > 1
+  const windHold = hasWindMarks && w && w.markName !== 'Crosshair' ? w : null
+  const windInches = Math.abs(point.windageIn)
   const side = windMOA >= 0 ? 'right' : 'left'
   const dialClicks = Math.round(elevation(point, scope.unit) / clickStep(scope))
   const miss = (inches: number, hi: string, lo: string) =>
@@ -166,9 +169,9 @@ function BDCHoldSection({ scope, point }: { scope: Scope; point: TrajectoryPoint
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div className="row between"><span className="eyebrow">BDC hold</span><span className="muted tiny">Dead-Hold BDC</span></div>
+      <div className="row between"><span className="eyebrow">BDC hold</span><span className="muted tiny" style={{ maxWidth: '60%', textAlign: 'right' }}>{spec.name}</span></div>
       <div className="row" style={{ alignItems: 'flex-start', gap: 16 }}>
-        <Reticle elevation={elev.reticlePosition} windage={windHold ? (windMOA >= 0 ? 1 : -1) * windHold.reticlePosition : 0} />
+        <Reticle spec={spec} elevation={elev.reticlePosition} windage={windHold ? (windMOA >= 0 ? 1 : -1) * windHold.reticlePosition : 0} />
         <div className="grow" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div>
             <div className="eyebrow">Elevation</div>
@@ -188,13 +191,19 @@ function BDCHoldSection({ scope, point }: { scope: Scope; point: TrajectoryPoint
               <>
                 <div style={{ fontWeight: 700 }}>{windHold.beyondReticle ? `Past heavy bar ${side}` : `${windHold.markName} ${side}`}</div>
                 <div className={`small ${windHold.beyondReticle ? 'accent' : 'muted'}`}>
-                  {windHold.beyondReticle ? `Hold ${fmt(Math.abs(windMOA))} MOA ${side}` : miss(windHold.missInches, side, side === 'right' ? 'left' : 'right')}
+                  {windHold.beyondReticle ? `Hold ${fmt(Math.abs(windMOA))} ${spec.unit === 'MOA' ? 'MOA' : 'mil'} ${side}` : miss(windHold.missInches, side, side === 'right' ? 'left' : 'right')}
                 </div>
+              </>
+            ) : !hasWindMarks && windInches > 1.5 ? (
+              <>
+                <div style={{ fontWeight: 700 }}>Hold {fmt(Math.abs(windMOA))} {spec.unit === 'MOA' ? 'MOA' : 'mil'} {side}</div>
+                <div className="muted small">≈ {fmt(windInches)}″ — no wind marks on this reticle</div>
               </>
             ) : (<><div style={{ fontWeight: 700 }}>No hold</div><div className="muted small">1.5″ or less drift</div></>)}
           </div>
         </div>
       </div>
+      {!spec.ffp && (
       <div className="row between">
         <span>Scope power</span>
         <div className="row" style={{ gap: 8 }}>
@@ -203,30 +212,42 @@ function BDCHoldSection({ scope, point }: { scope: Scope; point: TrajectoryPoint
           <button className="btn" aria-label="Higher power" disabled={power >= range.max} onClick={() => session.setBdcMagnification(Math.min(range.max, power + 1))}>+</button>
         </div>
       </div>
-      {Math.abs(power - calibrated) > 0.01 && (
+      )}
+      {!spec.ffp && Math.abs(power - calibrated) > 0.01 && (
         <div className="muted small">ⓘ Marks are true at {fmt(calibrated, 0)}x — holds above are rescaled for {fmt(power, 0)}x.</div>
       )}
     </div>
   )
 }
 
-function Reticle({ elevation: e, windage: w }: { elevation: number; windage: number }) {
-  const r = 64, field = 13, k = r / field
+function Reticle({ spec, elevation: e, windage: w }: { spec: ReticleSpec; elevation: number; windage: number }) {
+  const r = 64, field = drawingExtent(spec), k = r / field
   const P = (x: number, y: number) => [r + x * k, r + y * k]
-  const line = (x1: number, y1: number, x2: number, y2: number, sw: number, key: string) => {
+  const parts: React.ReactNode[] = []
+  const line = (x1: number, y1: number, x2: number, y2: number, sw: number) => {
     const [a, b] = P(x1, y1), [c, d] = P(x2, y2)
-    return <line key={key} x1={a} y1={b} x2={c} y2={d} stroke="currentColor" strokeWidth={sw} />
+    parts.push(<line key={parts.length} x1={a} y1={b} x2={c} y2={d} stroke="currentColor" strokeWidth={sw} />)
   }
+  const side = spec.sidePost ?? field, top = spec.topPost ?? field, bottom = spec.bottomPost ?? field
+  line(-side, 0, side, 0, 1); line(0, -top, 0, bottom, 1)
+  if (spec.sidePost != null) { line(-field, 0, -spec.sidePost, 0, 4); line(spec.sidePost, 0, field, 0, 4) }
+  if (spec.topPost != null) line(0, -field, 0, -spec.topPost, 4)
+  if (spec.bottomPost != null) line(0, spec.bottomPost, 0, field, 4)
+  const mark = (m: ReticleSpec['elevationMarks'][number], x: number, y: number, horizontal: boolean) => {
+    const [cx, cy] = P(x, y), s = m.size * k
+    if (m.style === 'hash') horizontal ? line(x - m.size, y, x + m.size, y, 1.5) : line(x, y - m.size, x, y + m.size, 1.2)
+    else if (m.style === 'dot') parts.push(<circle key={parts.length} cx={cx} cy={cy} r={Math.max(s, 1.5)} fill="currentColor" />)
+    else parts.push(<circle key={parts.length} cx={cx} cy={cy} r={s} fill="none" stroke="currentColor" strokeWidth={1} />)
+  }
+  for (const m of spec.windageMarks) if (m.value > 0 && m.value < side) { mark(m, m.value, 0, false); mark(m, -m.value, 0, false) }
+  for (const m of spec.elevationMarks) if (m.value > 0 && m.value < bottom) mark(m, 0, m.value, true)
   const [hx, hy] = P(Math.max(Math.min(w, field - 1), -(field - 1)), Math.min(e, field - 1))
   return (
     <svg width={2 * r} height={2 * r} viewBox={`0 0 ${2 * r} ${2 * r}`} aria-label="Reticle hold diagram" style={{ flexShrink: 0 }}>
       <defs><clipPath id="lens"><circle cx={r} cy={r} r={r - 1} /></clipPath></defs>
       <circle cx={r} cy={r} r={r - 1} fill="none" stroke="var(--line)" strokeWidth="1.5" />
       <g clipPath="url(#lens)">
-        {line(-8, 0, 8, 0, 1, 'h')}{line(0, -8, 0, 11, 1, 'v')}
-        {line(-field, 0, -8, 0, 4, 'lp')}{line(8, 0, field, 0, 4, 'rp')}{line(0, -field, 0, -8, 4, 'tp')}{line(0, 11, 0, field, 4, 'bp')}
-        {[2, 4, 6].flatMap((x) => [line(x, -0.7, x, 0.7, 1, `w${x}`), line(-x, -0.7, -x, 0.7, 1, `-w${x}`)])}
-        {[1.5, 4.5, 7.5].map((y) => line(-1, y, 1, y, 1.5, `e${y}`))}
+        {parts}
         <circle cx={hx} cy={hy} r={8} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.5} />
         <circle cx={hx} cy={hy} r={5} fill="var(--accent)" />
       </g>

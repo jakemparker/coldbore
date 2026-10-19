@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BDC_NAMES, parseMagnification, type BDCReticle } from '../ballistics/bdc'
+import { parseMagnification, reticle, RETICLES } from '../ballistics/bdc'
 import type { CartridgePreset, RiflePreset, ScopePreset } from '../data/library'
 import {
   cartridgeSummary, displayCartridge, displayRifle, displayScope, newCartridge, newRifle, newScope, rifleSummary, scopeSummary,
@@ -126,12 +126,12 @@ export function EquipmentEditor({ kind, id, onClose }: { kind: Kind; id: string;
         </div><div className="list-foot">Max elevation is usable travel above your zero. Leave 0 if unknown.</div></div>
         <div><div className="list-head">BDC reticle</div><div className="list">
           <div className="field"><label>Holdover reticle</label>
-            <select value={s.bdc} onChange={(e) => patch({ bdc: e.target.value as BDCReticle })}>
-              {(Object.keys(BDC_NAMES) as BDCReticle[]).map((k) => <option key={k} value={k}>{BDC_NAMES[k]}</option>)}
+            <select value={s.bdc} onChange={(e) => patch({ bdc: e.target.value })}>
+              {RETICLES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </select>
           </div>
-          {s.bdc && <NumField label="Marks true at" value={s.bdcCalibratedMagnification} onChange={(v) => patch({ bdcCalibratedMagnification: Math.max(v ?? 0, 0) })} unit="x" digits={1} />}
-        </div><div className="list-foot">Second focal plane marks are only true at one power, usually the highest. 0 uses the top of the magnification range{top ? ` (${top}x)` : ''}.</div></div>
+          {s.bdc && !reticle(s.bdc).ffp && <NumField label="Marks true at" value={s.bdcCalibratedMagnification} onChange={(v) => patch({ bdcCalibratedMagnification: Math.max(v ?? 0, 0) })} unit="x" digits={1} />}
+        </div><div className="list-foot">Second focal plane marks are only true at one power, usually the highest. 0 uses the top of the magnification range{top ? ` (${top}x)` : ''}.{s.bdc && reticle(s.bdc).ffp ? ' This reticle is first focal plane, so its marks are true at every power.' : ''}</div></div>
         <div><div className="list">
           <NumField label="Sight height" value={s.sightHeightIn} onChange={(v) => patch({ sightHeightIn: Math.max(v ?? 1.5, 0) })} unit="in" digits={2} />
         </div><div className="list-foot">Center of bore to center of scope, as mounted.</div></div>

@@ -1,0 +1,1566 @@
+[
+  {
+    "elevationMarks" : [
+
+    ],
+    "ffp" : false,
+    "id" : "",
+    "name" : "None (dial only)",
+    "source" : "",
+    "unit" : "MOA",
+    "windageMarks" : [
+
+    ]
+  },
+  {
+    "bottomPost" : 11,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st hashmark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 1.5
+      },
+      {
+        "name" : "2nd hashmark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 4.5
+      },
+      {
+        "name" : "3rd hashmark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 7.5
+      },
+      {
+        "name" : "Top of bottom post",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 11
+      }
+    ],
+    "ffp" : false,
+    "id" : "deadHoldBDC",
+    "name" : "Vortex Dead-Hold BDC (MOA)",
+    "sidePost" : 8,
+    "source" : "Vortex Dead-Hold BDC reticle manual",
+    "topPost" : 8,
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st hash",
+        "size" : 0.69999999999999996,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "2nd hash",
+        "size" : 0.69999999999999996,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "3rd hash",
+        "size" : 0.69999999999999996,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "Heavy bar edge",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 8
+      }
+    ]
+  },
+  {
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st hold bar",
+        "size" : 2.7999999999999998,
+        "style" : "hash",
+        "value" : 2.3999999999999999
+      },
+      {
+        "name" : "2nd hold bar",
+        "size" : 2.6000000000000001,
+        "style" : "hash",
+        "value" : 5.5999999999999996
+      },
+      {
+        "name" : "3rd hold bar",
+        "size" : 2.3999999999999999,
+        "style" : "hash",
+        "value" : 9.5
+      },
+      {
+        "name" : "4th hold bar",
+        "size" : 2.2000000000000002,
+        "style" : "hash",
+        "value" : 14.6
+      },
+      {
+        "name" : "Bottom of stadia",
+        "size" : 0.59999999999999998,
+        "style" : "hash",
+        "value" : 17.100000000000001
+      }
+    ],
+    "ffp" : false,
+    "id" : "vortexARBDC3",
+    "name" : "Vortex AR-BDC3 (MOA)",
+    "source" : "https:\/\/vortexoptics.widen.net\/view\/pdf\/gdifzxajtm\/VTX_SE-1824-2_AR-BDC3_MOA_RS_I_RI_ST.pdf",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      }
+    ]
+  },
+  {
+    "bottomPost" : 18,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st hold bar",
+        "size" : 1.8,
+        "style" : "hash",
+        "value" : 2.3999999999999999
+      },
+      {
+        "name" : "2nd hold bar",
+        "size" : 2.6000000000000001,
+        "style" : "hash",
+        "value" : 5.5999999999999996
+      },
+      {
+        "name" : "3rd hold bar",
+        "size" : 3.5,
+        "style" : "hash",
+        "value" : 9.5
+      },
+      {
+        "name" : "4th hold bar",
+        "size" : 4.5,
+        "style" : "hash",
+        "value" : 14.6
+      },
+      {
+        "name" : "Top of bottom post",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 18
+      }
+    ],
+    "ffp" : false,
+    "id" : "vortexARBDC2",
+    "name" : "Vortex AR-BDC2 (MOA)",
+    "source" : "Vortex Strike Eagle AR-BDC2 reticle manual",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      }
+    ]
+  },
+  {
+    "bottomPost" : 38,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "2 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "4 MOA mark",
+        "size" : 2,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "6 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "8 MOA mark",
+        "size" : 2,
+        "style" : "hash",
+        "value" : 8
+      },
+      {
+        "name" : "10 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 10
+      },
+      {
+        "name" : "12 MOA mark",
+        "size" : 2,
+        "style" : "hash",
+        "value" : 12
+      },
+      {
+        "name" : "14 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 14
+      },
+      {
+        "name" : "16 MOA mark",
+        "size" : 2,
+        "style" : "hash",
+        "value" : 16
+      },
+      {
+        "name" : "18 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 18
+      },
+      {
+        "name" : "20 MOA mark",
+        "size" : 2,
+        "style" : "hash",
+        "value" : 20
+      },
+      {
+        "name" : "22 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 22
+      },
+      {
+        "name" : "24 MOA mark",
+        "size" : 2,
+        "style" : "hash",
+        "value" : 24
+      },
+      {
+        "name" : "26 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 26
+      },
+      {
+        "name" : "28 MOA mark",
+        "size" : 2,
+        "style" : "hash",
+        "value" : 28
+      },
+      {
+        "name" : "30 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 30
+      },
+      {
+        "name" : "32 MOA mark",
+        "size" : 2,
+        "style" : "hash",
+        "value" : 32
+      },
+      {
+        "name" : "34 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 34
+      },
+      {
+        "name" : "36 MOA mark",
+        "size" : 2,
+        "style" : "hash",
+        "value" : 36
+      }
+    ],
+    "ffp" : true,
+    "id" : "vortexEBR2CMOA",
+    "name" : "Vortex EBR-2C (MOA, FFP)",
+    "sidePost" : 37,
+    "source" : "Vortex Diamondback Tactical EBR-2C MOA reticle manual (M-00209-0)",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "2 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "4 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "6 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "8 MOA mark",
+        "size" : 1.3999999999999999,
+        "style" : "hash",
+        "value" : 8
+      },
+      {
+        "name" : "10 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 10
+      },
+      {
+        "name" : "12 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 12
+      },
+      {
+        "name" : "14 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 14
+      },
+      {
+        "name" : "16 MOA mark",
+        "size" : 1.3999999999999999,
+        "style" : "hash",
+        "value" : 16
+      },
+      {
+        "name" : "18 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 18
+      },
+      {
+        "name" : "20 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 20
+      },
+      {
+        "name" : "22 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 22
+      },
+      {
+        "name" : "24 MOA mark",
+        "size" : 1.3999999999999999,
+        "style" : "hash",
+        "value" : 24
+      },
+      {
+        "name" : "26 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 26
+      },
+      {
+        "name" : "28 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 28
+      },
+      {
+        "name" : "30 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 30
+      },
+      {
+        "name" : "32 MOA mark",
+        "size" : 1.3999999999999999,
+        "style" : "hash",
+        "value" : 32
+      }
+    ]
+  },
+  {
+    "bottomPost" : 11,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 1
+      },
+      {
+        "name" : "2 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "3 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 3
+      },
+      {
+        "name" : "4 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "5 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 5
+      },
+      {
+        "name" : "6 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "7 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 7
+      },
+      {
+        "name" : "8 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 8
+      },
+      {
+        "name" : "9 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 9
+      },
+      {
+        "name" : "10 mil mark",
+        "size" : 0.29999999999999999,
+        "style" : "hash",
+        "value" : 10
+      }
+    ],
+    "ffp" : true,
+    "id" : "vortexEBR2CMRAD",
+    "name" : "Vortex EBR-2C (MRAD, FFP)",
+    "sidePost" : 9,
+    "source" : "https:\/\/vortexoptics.widen.net\/view\/pdf\/8pdbxaivzj\/VTX_PST-43128_EBR-2C_MRAD_RS_I_RI_ST.pdf",
+    "unit" : "MRAD",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "0.5 mil mark",
+        "size" : 0.14999999999999999,
+        "style" : "hash",
+        "value" : 0.5
+      },
+      {
+        "name" : "1 mil mark",
+        "size" : 0.25,
+        "style" : "hash",
+        "value" : 1
+      },
+      {
+        "name" : "1.5 mil mark",
+        "size" : 0.14999999999999999,
+        "style" : "hash",
+        "value" : 1.5
+      },
+      {
+        "name" : "2 mil mark",
+        "size" : 0.25,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "2.5 mil mark",
+        "size" : 0.14999999999999999,
+        "style" : "hash",
+        "value" : 2.5
+      },
+      {
+        "name" : "3 mil mark",
+        "size" : 0.25,
+        "style" : "hash",
+        "value" : 3
+      },
+      {
+        "name" : "3.5 mil mark",
+        "size" : 0.14999999999999999,
+        "style" : "hash",
+        "value" : 3.5
+      },
+      {
+        "name" : "4 mil mark",
+        "size" : 0.25,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "4.5 mil mark",
+        "size" : 0.14999999999999999,
+        "style" : "hash",
+        "value" : 4.5
+      },
+      {
+        "name" : "5 mil mark",
+        "size" : 0.25,
+        "style" : "hash",
+        "value" : 5
+      },
+      {
+        "name" : "5.5 mil mark",
+        "size" : 0.14999999999999999,
+        "style" : "hash",
+        "value" : 5.5
+      },
+      {
+        "name" : "6 mil mark",
+        "size" : 0.25,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "6.5 mil mark",
+        "size" : 0.14999999999999999,
+        "style" : "hash",
+        "value" : 6.5
+      },
+      {
+        "name" : "7 mil mark",
+        "size" : 0.25,
+        "style" : "hash",
+        "value" : 7
+      },
+      {
+        "name" : "7.5 mil mark",
+        "size" : 0.14999999999999999,
+        "style" : "hash",
+        "value" : 7.5
+      },
+      {
+        "name" : "8 mil mark",
+        "size" : 0.25,
+        "style" : "hash",
+        "value" : 8
+      },
+      {
+        "name" : "8.5 mil mark",
+        "size" : 0.14999999999999999,
+        "style" : "hash",
+        "value" : 8.5
+      }
+    ]
+  },
+  {
+    "bottomPost" : 7.7999999999999998,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st hold bar",
+        "size" : 2.2000000000000002,
+        "style" : "hash",
+        "value" : 2.2000000000000002
+      },
+      {
+        "name" : "2nd hold bar",
+        "size" : 3,
+        "style" : "hash",
+        "value" : 4.7999999999999998
+      },
+      {
+        "name" : "3rd hold mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 6.2999999999999998
+      },
+      {
+        "name" : "Top of bottom post",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 7.7999999999999998
+      }
+    ],
+    "ffp" : false,
+    "id" : "leupoldBooneCrockett",
+    "name" : "Leupold Boone & Crockett",
+    "source" : "https:\/\/www.leupold.com\/media\/manuals\/boone_crockett.pdf",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      }
+    ]
+  },
+  {
+    "bottomPost" : 29,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 1
+      },
+      {
+        "name" : "2 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "3 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 3
+      },
+      {
+        "name" : "4 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "5 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 5
+      },
+      {
+        "name" : "6 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "7 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 7
+      },
+      {
+        "name" : "8 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 8
+      },
+      {
+        "name" : "9 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 9
+      },
+      {
+        "name" : "10 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 10
+      },
+      {
+        "name" : "11 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 11
+      },
+      {
+        "name" : "12 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 12
+      },
+      {
+        "name" : "13 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 13
+      },
+      {
+        "name" : "14 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 14
+      },
+      {
+        "name" : "15 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 15
+      },
+      {
+        "name" : "16 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 16
+      },
+      {
+        "name" : "17 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 17
+      },
+      {
+        "name" : "18 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 18
+      },
+      {
+        "name" : "19 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 19
+      },
+      {
+        "name" : "20 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 20
+      },
+      {
+        "name" : "21 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 21
+      },
+      {
+        "name" : "22 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 22
+      },
+      {
+        "name" : "23 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 23
+      },
+      {
+        "name" : "24 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 24
+      },
+      {
+        "name" : "25 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 25
+      },
+      {
+        "name" : "26 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 26
+      },
+      {
+        "name" : "27 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 27
+      },
+      {
+        "name" : "28 MOA mark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 28
+      },
+      {
+        "name" : "29 MOA mark",
+        "size" : 0.5,
+        "style" : "hash",
+        "value" : 29
+      }
+    ],
+    "ffp" : false,
+    "id" : "leupoldImpact29MOA",
+    "name" : "Leupold Impact-29 MOA",
+    "source" : "https:\/\/www.leupold.com\/media\/manuals\/impact_29_moa.pdf",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1 MOA mark",
+        "size" : 0.40000000000000002,
+        "style" : "hash",
+        "value" : 1
+      },
+      {
+        "name" : "2 MOA mark",
+        "size" : 0.40000000000000002,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "3 MOA mark",
+        "size" : 0.40000000000000002,
+        "style" : "hash",
+        "value" : 3
+      },
+      {
+        "name" : "4 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "5 MOA mark",
+        "size" : 0.40000000000000002,
+        "style" : "hash",
+        "value" : 5
+      },
+      {
+        "name" : "6 MOA mark",
+        "size" : 0.40000000000000002,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "7 MOA mark",
+        "size" : 0.40000000000000002,
+        "style" : "hash",
+        "value" : 7
+      },
+      {
+        "name" : "8 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 8
+      },
+      {
+        "name" : "9 MOA mark",
+        "size" : 0.40000000000000002,
+        "style" : "hash",
+        "value" : 9
+      },
+      {
+        "name" : "10 MOA mark",
+        "size" : 0.40000000000000002,
+        "style" : "hash",
+        "value" : 10
+      },
+      {
+        "name" : "11 MOA mark",
+        "size" : 0.40000000000000002,
+        "style" : "hash",
+        "value" : 11
+      },
+      {
+        "name" : "12 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 12
+      }
+    ]
+  },
+  {
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st hold line",
+        "size" : 1.2,
+        "style" : "hash",
+        "value" : 1.6000000000000001
+      },
+      {
+        "name" : "2nd hold line",
+        "size" : 1.5,
+        "style" : "hash",
+        "value" : 4.2999999999999998
+      },
+      {
+        "name" : "3rd hold line",
+        "size" : 1.8,
+        "style" : "hash",
+        "value" : 7.2000000000000002
+      },
+      {
+        "name" : "4th hold line",
+        "size" : 2.1000000000000001,
+        "style" : "hash",
+        "value" : 10.5
+      }
+    ],
+    "ffp" : false,
+    "id" : "burrisBallisticPlexE1",
+    "name" : "Burris Ballistic Plex E1",
+    "source" : "https:\/\/www.burrisoptics.com\/sites\/default\/files\/content\/files\/2022-07\/ffe1_userguide.pdf",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      }
+    ]
+  },
+  {
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st hold line",
+        "size" : 1.2,
+        "style" : "hash",
+        "value" : 1.48
+      },
+      {
+        "name" : "2nd hold line",
+        "size" : 1.5,
+        "style" : "hash",
+        "value" : 4.2999999999999998
+      },
+      {
+        "name" : "3rd hold line",
+        "size" : 1.8,
+        "style" : "hash",
+        "value" : 7.1900000000000004
+      },
+      {
+        "name" : "4th hold line",
+        "size" : 2.1000000000000001,
+        "style" : "hash",
+        "value" : 10.56
+      }
+    ],
+    "ffp" : false,
+    "id" : "burrisBallisticPlex",
+    "name" : "Burris Ballistic Plex",
+    "source" : "Burris Ballistic Plex guide (MidwayUSA-hosted): 3.1\/13.5\/30.1\/55.3 in at 200\/300\/400\/500 yd",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      }
+    ]
+  },
+  {
+    "bottomPost" : 14.33,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st circle",
+        "size" : 0.71999999999999997,
+        "style" : "circle",
+        "value" : 1.9099999999999999
+      },
+      {
+        "name" : "2nd circle",
+        "size" : 0.71999999999999997,
+        "style" : "circle",
+        "value" : 4.2999999999999998
+      },
+      {
+        "name" : "3rd circle",
+        "size" : 0.71999999999999997,
+        "style" : "circle",
+        "value" : 6.6900000000000004
+      },
+      {
+        "name" : "4th circle",
+        "size" : 0.71999999999999997,
+        "style" : "circle",
+        "value" : 10.51
+      }
+    ],
+    "ffp" : true,
+    "id" : "nikonBDCFFP",
+    "name" : "Nikon BDC (FFP models)",
+    "source" : "https:\/\/cdn-1.nikon-cdn.com\/pdf\/sportoptics\/riflescopes\/PROSTAFF%205%20First%20Focal%20Plane.pdf",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      }
+    ]
+  },
+  {
+    "bottomPost" : 13.92,
+    "calibratedPower" : 9,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st dot",
+        "size" : 0.5,
+        "style" : "dot",
+        "value" : 1.3999999999999999
+      },
+      {
+        "name" : "2nd dot",
+        "size" : 0.5,
+        "style" : "dot",
+        "value" : 3.3999999999999999
+      },
+      {
+        "name" : "3rd dot",
+        "size" : 0.5,
+        "style" : "dot",
+        "value" : 6.2000000000000002
+      },
+      {
+        "name" : "4th dot",
+        "size" : 0.5,
+        "style" : "dot",
+        "value" : 9.5999999999999996
+      },
+      {
+        "name" : "Top of bottom post",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 13.92
+      }
+    ],
+    "ffp" : false,
+    "id" : "bushnellDOAQBR",
+    "name" : "Bushnell DOA-QBR",
+    "sidePost" : 3.4700000000000002,
+    "source" : "Bushnell R3 DOA-QBR manual (p.6)",
+    "topPost" : 3.4700000000000002,
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      }
+    ]
+  },
+  {
+    "bottomPost" : 14.5,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st hashmark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 1.5
+      },
+      {
+        "name" : "2nd hashmark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 3.75
+      },
+      {
+        "name" : "3rd hashmark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 6.5
+      },
+      {
+        "name" : "4th hashmark",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 9.5
+      },
+      {
+        "name" : "Top of bottom post",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 14.5
+      }
+    ],
+    "ffp" : false,
+    "id" : "sigBDC1",
+    "name" : "SIG BDC1 (Whiskey4)",
+    "sidePost" : 10,
+    "source" : "https:\/\/www.sigsauer.com\/media\/sigsauer\/resources\/OPERATORS_MANUAL_WHISKEY4_7404528-01_REV01_WEB_FILE.pdf",
+    "topPost" : 10,
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "1st hash",
+        "size" : 0.69999999999999996,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "2nd hash",
+        "size" : 0.69999999999999996,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "3rd hash",
+        "size" : 0.69999999999999996,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "4th hash",
+        "size" : 0.69999999999999996,
+        "style" : "hash",
+        "value" : 8
+      },
+      {
+        "name" : "Heavy bar edge",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 10
+      }
+    ]
+  },
+  {
+    "bottomPost" : 55.299999999999997,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "Hold 1",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 3.2000000000000002
+      },
+      {
+        "name" : "Hold 2",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 7.0999999999999996
+      },
+      {
+        "name" : "Hold 3",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 11.800000000000001
+      },
+      {
+        "name" : "Hold 4",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 17.600000000000001
+      },
+      {
+        "name" : "Hold 5",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 24.699999999999999
+      },
+      {
+        "name" : "Hold 6",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 33.299999999999997
+      },
+      {
+        "name" : "Hold 7",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 43.5
+      }
+    ],
+    "ffp" : false,
+    "id" : "trijiconHunterHolds308",
+    "name" : "Trijicon BDC Hunter Holds (.308)",
+    "sidePost" : 15,
+    "source" : "https:\/\/www.trijicon.com\/uploads\/product-uploads\/product-downloads\/CredoHX_BDC_Hunter_Holds_-_LED_Dot_.308_Reticle_2900019_2900017_.pdf",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "5 MOA hash",
+        "size" : 1.5,
+        "style" : "hash",
+        "value" : 5
+      },
+      {
+        "name" : "10 MOA hash",
+        "size" : 1.5,
+        "style" : "hash",
+        "value" : 10
+      },
+      {
+        "name" : "Heavy bar edge",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 15
+      }
+    ]
+  },
+  {
+    "bottomPost" : 37.899999999999999,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "Hold 1",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 2.7999999999999998
+      },
+      {
+        "name" : "Hold 2",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 6.7000000000000002
+      },
+      {
+        "name" : "Hold 3",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 11.699999999999999
+      },
+      {
+        "name" : "Hold 4",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 18.199999999999999
+      },
+      {
+        "name" : "Hold 5",
+        "size" : 2.5,
+        "style" : "hash",
+        "value" : 27
+      }
+    ],
+    "ffp" : false,
+    "id" : "trijiconHunterHolds223",
+    "name" : "Trijicon BDC Hunter Holds (.223)",
+    "sidePost" : 15,
+    "source" : "Trijicon Credo HX reticle measurements (.223 Hunter Holds)",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "5 MOA hash",
+        "size" : 1.5,
+        "style" : "hash",
+        "value" : 5
+      },
+      {
+        "name" : "10 MOA hash",
+        "size" : 1.5,
+        "style" : "hash",
+        "value" : 10
+      },
+      {
+        "name" : "Heavy bar edge",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 15
+      }
+    ]
+  },
+  {
+    "bottomPost" : 40,
+    "elevationMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "2 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "4 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "6 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "8 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 8
+      },
+      {
+        "name" : "10 MOA mark",
+        "size" : 1.6000000000000001,
+        "style" : "hash",
+        "value" : 10
+      },
+      {
+        "name" : "12 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 12
+      },
+      {
+        "name" : "14 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 14
+      },
+      {
+        "name" : "16 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 16
+      },
+      {
+        "name" : "18 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 18
+      },
+      {
+        "name" : "20 MOA mark",
+        "size" : 1.6000000000000001,
+        "style" : "hash",
+        "value" : 20
+      },
+      {
+        "name" : "22 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 22
+      },
+      {
+        "name" : "24 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 24
+      },
+      {
+        "name" : "26 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 26
+      },
+      {
+        "name" : "28 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 28
+      },
+      {
+        "name" : "30 MOA mark",
+        "size" : 1.6000000000000001,
+        "style" : "hash",
+        "value" : 30
+      },
+      {
+        "name" : "32 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 32
+      },
+      {
+        "name" : "34 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 34
+      },
+      {
+        "name" : "36 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 36
+      },
+      {
+        "name" : "38 MOA mark",
+        "size" : 0.80000000000000004,
+        "style" : "hash",
+        "value" : 38
+      }
+    ],
+    "ffp" : false,
+    "id" : "trijiconMOAPrecisionHunter",
+    "name" : "Trijicon MOA Precision Hunter",
+    "sidePost" : 20,
+    "source" : "https:\/\/www.trijicon.com\/uploads\/product-uploads\/product-downloads\/Credo_MOA_Precision_Hunter_Reticle_2900039_2900040.pdf",
+    "unit" : "MOA",
+    "windageMarks" : [
+      {
+        "name" : "Crosshair",
+        "size" : 1,
+        "style" : "hash",
+        "value" : 0
+      },
+      {
+        "name" : "2 MOA mark",
+        "size" : 0.59999999999999998,
+        "style" : "hash",
+        "value" : 2
+      },
+      {
+        "name" : "4 MOA mark",
+        "size" : 0.59999999999999998,
+        "style" : "hash",
+        "value" : 4
+      },
+      {
+        "name" : "6 MOA mark",
+        "size" : 0.59999999999999998,
+        "style" : "hash",
+        "value" : 6
+      },
+      {
+        "name" : "8 MOA mark",
+        "size" : 0.59999999999999998,
+        "style" : "hash",
+        "value" : 8
+      },
+      {
+        "name" : "10 MOA mark",
+        "size" : 1.2,
+        "style" : "hash",
+        "value" : 10
+      },
+      {
+        "name" : "12 MOA mark",
+        "size" : 0.59999999999999998,
+        "style" : "hash",
+        "value" : 12
+      },
+      {
+        "name" : "14 MOA mark",
+        "size" : 0.59999999999999998,
+        "style" : "hash",
+        "value" : 14
+      },
+      {
+        "name" : "16 MOA mark",
+        "size" : 0.59999999999999998,
+        "style" : "hash",
+        "value" : 16
+      },
+      {
+        "name" : "18 MOA mark",
+        "size" : 0.59999999999999998,
+        "style" : "hash",
+        "value" : 18
+      }
+    ]
+  }
+]
