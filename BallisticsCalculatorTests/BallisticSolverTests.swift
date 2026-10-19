@@ -112,3 +112,28 @@ struct BDCCenterHoldTests {
         #expect(hold.markName == "Crosshair")
     }
 }
+
+struct EquipmentLibraryTests {
+    @Test func everyRifleCaliberHasFactoryAmmo() {
+        let ammoCalibers = Set(EquipmentLibrary.cartridges.map(\.caliber))
+        let missing = Set(EquipmentLibrary.huntingRifles.map(\.caliber)).subtracting(ammoCalibers)
+        #expect(missing.isEmpty, "No ammo for: \(missing.sorted())")
+    }
+
+    @Test func presetIDsAreUnique() {
+        #expect(Set(EquipmentLibrary.rifles.map(\.id)).count == EquipmentLibrary.rifles.count)
+        #expect(Set(EquipmentLibrary.scopes.map(\.id)).count == EquipmentLibrary.scopes.count)
+        #expect(Set(EquipmentLibrary.cartridges.map(\.id)).count == EquipmentLibrary.cartridges.count)
+    }
+
+    @Test func libraryLoadsProduceSaneTrajectories() {
+        for load in EquipmentLibrary.cartridges {
+            let p = ShotParameters(muzzleVelocityFps: load.velocityFps, ballisticCoefficient: load.bc, dragModel: load.model,
+                                   bulletWeightGr: load.weightGr, bulletDiameterIn: load.diameterIn, bulletLengthIn: load.lengthIn,
+                                   twistRateIn: EquipmentLibrary.caliberSpecs[load.caliber]?.twist ?? 10, twistRightHand: true,
+                                   sightHeightIn: 1.5, zeroRangeYd: 100)
+            let pt = BallisticSolver.solve(p, ranges: [200]).points.first
+            #expect(pt != nil && pt!.dropIn < 0 && pt!.dropIn > -40, "\(load.id)")   // slow .45-70 loads drop ~24″
+        }
+    }
+}

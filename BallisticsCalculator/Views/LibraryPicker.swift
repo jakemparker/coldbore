@@ -28,7 +28,9 @@ struct EquipmentLibrarySheet: View {
                 name: { "\($0.model) · \($0.caliber)" },
                 detail: { "\($0.barrelLengthIn.formatted())\" barrel · 1:\($0.twistRateIn.formatted()) twist" },
                 preferredSection: preferredSection,
-                customLabel: "Enter a custom rifle"
+                customLabel: "Enter a custom rifle",
+                drillDown: { $0.model },
+                drillName: { $0.caliber }
             ) { preset in
                 let rifle = preset?.make() ?? Rifle()
                 context.insert(rifle)
@@ -59,7 +61,8 @@ struct EquipmentLibrarySheet: View {
                 name: { "\($0.manufacturer) \($0.weightGr.formatted()) gr \($0.bullet)" },
                 detail: { "\($0.model.rawValue) \($0.bc.formatted()) · \($0.velocityFps.formatted()) fps · \($0.line)" },
                 preferredSection: preferredSection,
-                customLabel: "Enter a custom load"
+                customLabel: "Enter a custom load",
+                onlyPreferred: true
             ) { preset in
                 let cartridge = preset?.make() ?? Cartridge()
                 context.insert(cartridge)
@@ -78,16 +81,35 @@ private struct LibraryList<Item: Identifiable>: View {
     let detail: (Item) -> String
     var preferredSection: String?
     let customLabel: String
+    /// Groups rows within a section (e.g. rifle model) behind a second screen.
+    var drillDown: ((Item) -> String)? = nil
+    /// Row title on the drill-down screen (e.g. caliber).
+    var drillName: ((Item) -> String)? = nil
+    /// Show only the preferred section until the user asks for everything.
+    var onlyPreferred = false
     /// nil means "custom"
     let onPick: (Item?) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
+    @State private var showAll = false
+
+    /// Every word must match somewhere, so "xbolt 308" or "fusion 30-06" work.
+    private func matches(_ item: Item) -> Bool {
+        let haystack = "\(section(item)) \(name(item)) \(detail(item))"
+            .lowercased().replacingOccurrences(of: "-", with: "")
+        return search.lowercased().replacingOccurrences(of: "-", with: "")
+            .split(separator: " ").allSatisfy { haystack.contains($0) }
+    }
+
+    private var filteringToPreferred: Bool {
+        onlyPreferred && !showAll && search.isEmpty
+            && preferredSection.map { p in items.contains { section($0) == p } } == true
+    }
 
     private var grouped: [(key: String, items: [Item])] {
-        let filtered = search.isEmpty ? items : items.filter {
-            "\(section($0)) \(name($0)) \(detail($0))".localizedCaseInsensitiveContains(search)
-        }
+        var filtered = search.isEmpty ? items : items.filter(matches)
+        if filteringToPreferred { filtered = filtered.filter { section($0) == preferredSection } }
         let groups = Dictionary(grouping: filtered, by: section)
         return groups.keys
             .sorted { a, b in
@@ -96,6 +118,33 @@ private struct LibraryList<Item: Identifiable>: View {
                 return a.localizedStandardCompare(b) == .orderedAscending
             }
             .map { ($0, groups[$0]!) }
+    }
+
+    private func row(_ item: Item, title: String) -> some View {
+        Button { onPick(item) } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).foregroundStyle(.primary)
+                Text(detail(item)).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .tint(.primary)
+    }
+
+    private func subgroups(_ items: [Item], by key: (Item) -> String) -> [(key: String, items: [Item])] {
+        var order: [String] = []
+        var map: [String: [Item]] = [:]
+        for item in items {
+            let k = key(item)
+            if map[k] == nil { order.append(k) }
+            map[k, default: []].append(item)
+        }
+        return order.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.map { ($0, map[$0]!) }
+    }
+
+    private func drillDownList(title: String, items: [Item]) -> some View {
+        List(items) { row($0, title: drillName?($0) ?? name($0)) }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
     }
 
     var body: some View {
@@ -112,15 +161,26 @@ private struct LibraryList<Item: Identifiable>: View {
                 }
                 ForEach(grouped, id: \.key) { group in
                     Section(group.key == preferredSection ? "\(group.key) · matches your rifle" : group.key) {
-                        ForEach(group.items) { item in
-                            Button { onPick(item) } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(name(item)).foregroundStyle(.primary)
-                                    Text(detail(item)).font(.caption).foregroundStyle(.secondary)
+                        if let drillDown, search.isEmpty {
+                            ForEach(subgroups(group.items, by: drillDown), id: \.key) { sub in
+                                NavigationLink {
+                                    drillDownList(title: "\(group.key) \(sub.key)", items: sub.items)
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(sub.key)
+                                        Text("\(sub.items.count) caliber\(sub.items.count == 1 ? "" : "s")")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
                                 }
                             }
-                            .tint(.primary)
+                        } else {
+                            ForEach(group.items) { row($0, title: name($0)) }
                         }
+                    }
+                }
+                if filteringToPreferred {
+                    Section {
+                        Button("Show all calibers", systemImage: "list.bullet") { showAll = true }
                     }
                 }
             }

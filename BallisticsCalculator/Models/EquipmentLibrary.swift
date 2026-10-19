@@ -63,7 +63,7 @@ enum EquipmentLibrary {
 
     // MARK: - Rifles
 
-    static let rifles: [RiflePreset] = [
+    static let precisionRifles: [RiflePreset] = [
         .init(manufacturer: "Tikka", model: "T3x TAC A1", caliber: "6.5 Creedmoor", barrelLengthIn: 24, twistRateIn: 8),
         .init(manufacturer: "Tikka", model: "T3x TAC A1", caliber: ".308 Win", barrelLengthIn: 24, twistRateIn: 11),
         .init(manufacturer: "Tikka", model: "T3x Lite", caliber: "6.5 Creedmoor", barrelLengthIn: 24.3, twistRateIn: 8),
@@ -105,7 +105,7 @@ enum EquipmentLibrary {
 
     // MARK: - Scopes
 
-    static let scopes: [ScopePreset] = [
+    static let precisionScopes: [ScopePreset] = [
         .init(manufacturer: "Vortex", model: "Razor HD Gen III", magnification: "6-36x56", unit: .mrad, clickValue: 0.1, elevationTravel: 28, sightHeightIn: 1.6),
         .init(manufacturer: "Vortex", model: "Razor HD Gen III", magnification: "1-10x24", unit: .mrad, clickValue: 0.1, elevationTravel: 0, sightHeightIn: 1.6),
         .init(manufacturer: "Vortex", model: "Razor HD Gen II", magnification: "4.5-27x56", unit: .mrad, clickValue: 0.1, elevationTravel: 28, sightHeightIn: 1.6),
@@ -136,7 +136,7 @@ enum EquipmentLibrary {
 
     // MARK: - Cartridges
 
-    static let cartridges: [CartridgePreset] = [
+    static let precisionCartridges: [CartridgePreset] = [
         // 6.5 Creedmoor
         .init(manufacturer: "Hornady", line: "Match", caliber: "6.5 Creedmoor", bullet: "ELD Match", weightGr: 140, diameterIn: 0.264, lengthIn: 1.40, bc: 0.326, model: .g7, velocityFps: 2710),
         .init(manufacturer: "Hornady", line: "Match", caliber: "6.5 Creedmoor", bullet: "ELD Match", weightGr: 147, diameterIn: 0.264, lengthIn: 1.55, bc: 0.351, model: .g7, velocityFps: 2695),
