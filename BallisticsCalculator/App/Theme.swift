@@ -27,8 +27,10 @@ enum Brand {
 }
 
 extension Color {
-    init(light: UIColor, dark: UIColor) {
-        self.init(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+    /// Nonisolated with a @Sendable provider: SwiftUI resolves colors on its async render
+    /// thread during animations, and a main-actor closure traps there.
+    nonisolated init(light: UIColor, dark: UIColor) {
+        self.init(UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? dark : light })
     }
 }
 

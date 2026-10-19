@@ -15,6 +15,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - iPhone: wind arrow and compass rose no longer spin the long way around when the angle crosses 0°
   (e.g. wind lined up with the line of fire).
 - iPhone: Lock to compass / Enter bearing buttons center a larger icon beside the title.
+- iPhone: crash when tapping Lock to compass (theme colors resolved off the main thread during the compass animation).
 - Watch: profile switcher icon was invisible (orange on the orange toolbar button).
 
 ## [1.5.0] — 2026-10-19
