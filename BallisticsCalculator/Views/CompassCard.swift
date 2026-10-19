@@ -12,7 +12,7 @@ struct CompassCard: View {
 
         Card {
             HStack {
-                SectionLabel("Shot Direction")
+                SectionLabel("Shot direction")
                 Spacer()
                 if session.directionLocked {
                     Label("Locked", systemImage: "lock.fill").font(.caption.weight(.semibold)).foregroundStyle(Brand.accent)
@@ -58,7 +58,7 @@ struct CompassCard: View {
                             session.lockShotDirection()
                         }
                     } label: {
-                        Label(session.directionLocked ? "UNLOCK" : "LOCK TO COMPASS",
+                        Label(session.directionLocked ? "Unlock" : "Lock to compass",
                               systemImage: session.directionLocked ? "lock.open" : "location.north.circle")
                             .frame(maxWidth: .infinity)
                     }
@@ -72,7 +72,7 @@ struct CompassCard: View {
                 Button {
                     showManualEntry = true
                 } label: {
-                    Label("ENTER BEARING", systemImage: "dial.medium").frame(maxWidth: .infinity)
+                    Label("Enter bearing", systemImage: "dial.medium").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(OutlineButtonStyle())
                 .font(.display(18, .semibold, relativeTo: .body))
@@ -198,7 +198,7 @@ struct ManualDirectionSheet: View {
                 }
             }
             .keyboardDoneButton()
-            .navigationTitle("Shot Direction")
+            .navigationTitle("Shot direction")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

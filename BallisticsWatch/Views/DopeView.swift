@@ -37,10 +37,10 @@ struct DopeView: View {
                 let u = profile.adjustmentUnit
                 let elev = pt.elevation(u), wind = pt.windage(u)
                 let digits = u == .mrad ? 1 : 2
-                CorrectionRow(label: "ELEV", value: abs(elev), digits: digits, unit: u.shortLabel,
-                              direction: elev >= 0 ? "UP" : "DOWN", clicks: Int((abs(elev) / profile.clickStep).rounded()), big: true)
-                CorrectionRow(label: "WIND", value: abs(wind), digits: digits, unit: u.shortLabel,
-                              direction: abs(wind) < 0.005 ? "" : (wind >= 0 ? "RIGHT" : "LEFT"),
+                CorrectionRow(label: "Elev", value: abs(elev), digits: digits, unit: u.shortLabel,
+                              direction: elev >= 0 ? "Up" : "Down", clicks: Int((abs(elev) / profile.clickStep).rounded()), big: true)
+                CorrectionRow(label: "Wind", value: abs(wind), digits: digits, unit: u.shortLabel,
+                              direction: abs(wind) < 0.005 ? "" : (wind >= 0 ? "Right" : "Left"),
                               clicks: Int((abs(wind) / profile.clickStep).rounded()), big: false)
                 if profile.bdcReticle != .none {
                     BDCLine(profile: profile, point: pt)

@@ -47,7 +47,7 @@ struct BDCHoldSection: View {
         if let hold = BDCHoldPair(scope: scope, point: point, power: power) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    SectionLabel("Bdc Hold")
+                    SectionLabel("BDC hold")
                     Spacer()
                     Text(scope.bdcReticle.displayName).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }

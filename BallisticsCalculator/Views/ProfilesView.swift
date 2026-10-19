@@ -14,7 +14,7 @@ struct ProfilesView: View {
                     Button { editing = profile } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(profile.displayName.uppercased()).font(.display(22, .semibold, relativeTo: .headline))
+                                Text(profile.displayName).font(.display(22, .semibold, relativeTo: .headline))
                                 Text([profile.rifle?.displayName, profile.scope?.displayName, profile.cartridge?.displayName]
                                     .map { $0 ?? "—" }.joined(separator: " · "))
                                     .font(.caption).foregroundStyle(.secondary)

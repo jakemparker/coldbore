@@ -51,7 +51,7 @@ struct StatTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title.uppercased()).font(.mono(9.5, .medium)).tracking(0.6).foregroundStyle(.secondary)
+            Text(title).font(.mono(11, .medium)).foregroundStyle(.secondary)
             Text(value).font(.display(21, .semibold, relativeTo: .body)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.7)
             if let detail { Text(detail).font(.mono(9.5, .regular)).foregroundStyle(.secondary) }

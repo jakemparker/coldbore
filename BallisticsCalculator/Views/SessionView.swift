@@ -83,7 +83,7 @@ struct SessionView: View {
                     HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: 0) {
                             SectionLabel("Active profile", color: Brand.accent)
-                            Text((activeProfile?.displayName ?? "Select").uppercased())
+                            Text(activeProfile?.displayName ?? "Select a profile")
                                 .font(.display(34, .bold, relativeTo: .title))
                                 .foregroundStyle(Brand.ink)
                                 .lineLimit(1).minimumScaleFactor(0.6)
@@ -101,8 +101,8 @@ struct SessionView: View {
                         equipmentLine("scope", p.scope?.displayName, p.scope?.specSummary)
                         equipmentLine("circle.circle", p.cartridge?.displayName, p.cartridge?.specSummary)
                     }
-                    Text("ZERO \(rangeUnit.display(p.zeroRangeYd).fmt(0)) \(rangeUnit.abbreviation.uppercased())")
-                        .font(.mono(11, .semibold)).tracking(1)
+                    Text("\(rangeUnit.display(p.zeroRangeYd).fmt(0)) \(rangeUnit.abbreviation) zero")
+                        .font(.mono(12, .semibold))
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Brand.tan, in: RoundedRectangle(cornerRadius: 2))
                         .foregroundStyle(Brand.ink)
@@ -151,10 +151,10 @@ struct SolutionCard: View {
                 let wind = pt.windage(unit)
 
                 HStack(alignment: .top) {
-                    correction(title: "Elevation", direction: elev >= 0 ? "UP" : "DOWN",
+                    correction(title: "Elevation", direction: elev >= 0 ? "Up" : "Down",
                                value: abs(elev), unit: unit, clicks: abs(elev) / click)
                     Divider()
-                    correction(title: "Windage", direction: abs(wind) < unit.fromRadians(0.00005) ? "" : (wind >= 0 ? "RIGHT" : "LEFT"),
+                    correction(title: "Windage", direction: abs(wind) < unit.fromRadians(0.00005) ? "" : (wind >= 0 ? "Right" : "Left"),
                                value: abs(wind), unit: unit, clicks: abs(wind) / click)
                 }
 
@@ -190,11 +190,11 @@ struct SolutionCard: View {
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text(unit.shortLabel.uppercased()).font(.mono(13, .medium)).foregroundStyle(.secondary)
+                Text(unit.shortLabel).font(.mono(14, .medium)).foregroundStyle(.secondary)
             }
             .padding(.vertical, -6)
-            Text(direction.isEmpty ? "NO HOLD" : "\(direction) · \(Int(clicks.rounded())) CLICK\(Int(clicks.rounded()) == 1 ? "" : "S")")
-                .font(.mono(13, .semibold)).tracking(0.4)
+            Text(direction.isEmpty ? "No hold" : "\(direction) \(Int(clicks.rounded())) click\(Int(clicks.rounded()) == 1 ? "" : "s")")
+                .font(.mono(14, .semibold))
                 .foregroundStyle(Brand.accent)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -237,7 +237,7 @@ struct RangeSelector: View {
 
         Card {
             HStack {
-                SectionLabel("Target Range")
+                SectionLabel("Target range")
                 Spacer()
             }
             HStack(spacing: 16) {
@@ -264,7 +264,7 @@ struct RangeSelector: View {
                                 display.wrappedValue = value
                             }
                         }
-                    Text(rangeUnit.abbreviation.uppercased()).font(.mono(13, .medium)).foregroundStyle(.secondary)
+                    Text(rangeUnit.abbreviation).font(.mono(14, .medium)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button { display.wrappedValue += step } label: {

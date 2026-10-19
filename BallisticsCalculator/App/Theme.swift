@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// Elite Ballistics visual language (option B, technical-outfitter style):
-/// heavy uppercase Roboto Condensed headings, system text for spec notes,
+/// heavy Roboto Condensed headings in sentence case, system text for spec notes,
 /// ink-black type and controls on white, blaze-orange accent, tan chips, near-square corners.
 enum Brand {
     /// Blaze orange accent for readouts and highlights (#FF6B1A).
@@ -66,26 +66,25 @@ enum Theme {
         }
     }
 
-    /// Navigation titles: heavy condensed uppercase look.
+    /// Navigation titles: heavy condensed face, natural casing.
     static func applyAppearance() {
         let large = UIFont(name: "RobotoCondensed-ExtraBold", size: 36) ?? .boldSystemFont(ofSize: 34)
         let inline = UIFont(name: "RobotoCondensed-Bold", size: 19) ?? .boldSystemFont(ofSize: 17)
         let nav = UINavigationBar.appearance()
-        nav.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large), .kern: 0.6]
-        nav.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline), .kern: 0.8]
+        nav.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large), .kern: -0.2]
+        nav.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline), .kern: 0]
     }
 }
 
-/// Small uppercase section label ("TARGET RANGE").
+/// Small section label in sentence case ("Target range").
 struct SectionLabel: View {
     let text: String
     var color: Color = .secondary
     init(_ text: String, color: Color = .secondary) { self.text = text; self.color = color }
 
     var body: some View {
-        Text(text.uppercased())
-            .font(.display(13, .semibold, relativeTo: .caption))
-            .tracking(1.2)
+        Text(text)
+            .font(.display(15, .medium, relativeTo: .subheadline))
             .foregroundStyle(color)
     }
 }

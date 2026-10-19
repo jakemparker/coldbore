@@ -53,7 +53,7 @@ export function Shoot() {
               <Gear icon={GearIcon.rifle} name={parts.rifle && displayRifle(parts.rifle)} detail={parts.rifle && rifleSummary(parts.rifle)} />
               <Gear icon={GearIcon.scope} name={parts.scope && displayScope(parts.scope)} detail={parts.scope && scopeSummary(parts.scope)} />
               <Gear icon={GearIcon.ammo} name={parts.cartridge && displayCartridge(parts.cartridge)} detail={parts.cartridge && cartridgeSummary(parts.cartridge)} />
-              <span className="chip">Zero {fmt(toDisplay(data.settings, profile!.zeroRangeYd), 0)} {rangeUnitAbbr(data.settings)}</span>
+              <span className="chip">{fmt(toDisplay(data.settings, profile!.zeroRangeYd), 0)} {rangeUnitAbbr(data.settings)} zero</span>
             </div>
             {!complete && <div className="warn">⚠︎ This profile is missing a rifle, scope or cartridge.</div>}
           </>
@@ -108,10 +108,10 @@ function Solution() {
     <Card>
       <div className="row" style={{ alignItems: 'stretch' }}>
         <Correction title="Elevation" value={Math.abs(elev)} digits={digits} unit={unitLabel(unit)}
-          direction={elev >= 0 ? 'UP' : 'DOWN'} clicks={Math.round(Math.abs(elev) / click)} />
+          direction={elev >= 0 ? 'Up' : 'Down'} clicks={Math.round(Math.abs(elev) / click)} />
         <div className="vsep" />
         <Correction title="Windage" value={Math.abs(wind)} digits={digits} unit={unitLabel(unit)}
-          direction={Math.abs(wind) < tiny ? '' : wind >= 0 ? 'RIGHT' : 'LEFT'} clicks={Math.round(Math.abs(wind) / click)} />
+          direction={Math.abs(wind) < tiny ? '' : wind >= 0 ? 'Right' : 'Left'} clicks={Math.round(Math.abs(wind) / click)} />
       </div>
 
       {scope.bdc && <><div className="divider" /><BDCHoldSection scope={scope} point={pt} /></>}
@@ -144,7 +144,7 @@ function Correction({ title, value, digits, unit, direction, clicks }: {
         <span className="big">{fmt(value, digits)}</span>
         <span className="unit">{unit}</span>
       </div>
-      <div className="readout" style={{ marginTop: 6 }}>{direction ? `${direction} · ${clicks} click${clicks === 1 ? '' : 's'}` : 'No hold'}</div>
+      <div className="readout" style={{ marginTop: 6 }}>{direction ? `${direction} ${clicks} click${clicks === 1 ? '' : 's'}` : 'No hold'}</div>
     </div>
   )
 }
@@ -177,10 +177,10 @@ function BDCHoldSection({ scope, point }: { scope: Scope; point: TrajectoryPoint
           <div>
             <div className="eyebrow">Elevation</div>
             {elev.beyondReticle ? (
-              <><div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>Past bottom post</div><div className="accent small">Dial {dialClicks} clicks up, then hold center</div></>
+              <><div className="display" style={{ fontSize: 22, fontWeight: 600 }}>Past bottom post</div><div className="accent small">Dial {dialClicks} clicks up, then hold center</div></>
             ) : (
               <>
-                <div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>{elev.markName}</div>
+                <div className="display" style={{ fontSize: 22, fontWeight: 600 }}>{elev.markName}</div>
                 <div className={`small ${Math.abs(elev.missInches) > 4 ? 'accent' : 'muted'}`}>{miss(elev.missInches, 'high', 'low')}</div>
                 {Math.abs(elev.missInches) > 4 && <div className="accent small">or dial {dialClicks} clicks up</div>}
               </>
@@ -190,17 +190,17 @@ function BDCHoldSection({ scope, point }: { scope: Scope; point: TrajectoryPoint
             <div className="eyebrow">Wind</div>
             {windHold ? (
               <>
-                <div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>{windHold.beyondReticle ? `Past heavy bar ${side}` : `${windHold.markName} ${side}`}</div>
+                <div className="display" style={{ fontSize: 22, fontWeight: 600 }}>{windHold.beyondReticle ? `Past heavy bar ${side}` : `${windHold.markName} ${side}`}</div>
                 <div className={`small ${windHold.beyondReticle ? 'accent' : 'muted'}`}>
                   {windHold.beyondReticle ? `Hold ${fmt(Math.abs(windMOA))} ${spec.unit === 'MOA' ? 'MOA' : 'mil'} ${side}` : miss(windHold.missInches, side, side === 'right' ? 'left' : 'right')}
                 </div>
               </>
             ) : !hasWindMarks && windInches > 1.5 ? (
               <>
-                <div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>Hold {fmt(Math.abs(windMOA))} {spec.unit === 'MOA' ? 'MOA' : 'mil'} {side}</div>
+                <div className="display" style={{ fontSize: 22, fontWeight: 600 }}>Hold {fmt(Math.abs(windMOA))} {spec.unit === 'MOA' ? 'MOA' : 'mil'} {side}</div>
                 <div className="muted small">≈ {fmt(windInches)}″ — no wind marks on this reticle</div>
               </>
-            ) : (<><div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>No hold</div><div className="muted small">1.5″ or less drift</div></>)}
+            ) : (<><div className="display" style={{ fontSize: 22, fontWeight: 600 }}>No hold</div><div className="muted small">1.5″ or less drift</div></>)}
           </div>
         </div>
       </div>
