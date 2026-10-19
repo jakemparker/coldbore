@@ -6,23 +6,28 @@ struct DopeView: View {
     @Environment(WatchSession.self) private var session
     let profile: ProfileSnapshot
     @State private var crown: Double = 300
+    @State private var showKeypad = false
 
     var body: some View {
         let unit = store.rangeUnit
-        let step = 25.0
+        let minDisplay = 10.0
         let maxDisplay = unit.display(store.maxRangeYd).rounded()
         let solution = BallisticSolver.solve(profile.shotParameters(conditions: session.conditions), ranges: [session.targetRangeYd])
 
         VStack(spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(unit.display(session.targetRangeYd).rounded().formatted())
-                    .font(.system(size: 30, weight: .bold, design: .rounded).monospacedDigit())
-                    .contentTransition(.numericText())
-                Text(unit.abbreviation).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
-                Spacer()
-                Image(systemName: "digitalcrown.horizontal.arrow.counterclockwise.fill")
-                    .font(.caption2).foregroundStyle(.secondary)
+            // Tap the range to type it; turn the Crown for 1-yard steps.
+            Button { showKeypad = true } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(unit.display(session.targetRangeYd).rounded().formatted())
+                        .font(.system(size: 30, weight: .bold, design: .rounded).monospacedDigit())
+                    Text(unit.abbreviation).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    Spacer()
+                    Image(systemName: "number.square").font(.caption).foregroundStyle(.orange)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Target range \(Int(unit.display(session.targetRangeYd).rounded())) \(unit.abbreviation). Tap to enter.")
 
             if let pt = solution.points.first {
                 let u = profile.adjustmentUnit
@@ -42,10 +47,19 @@ struct DopeView: View {
         }
         .padding(.horizontal, 4)
         .focusable()
-        .digitalCrownRotation($crown, from: step, through: maxDisplay, by: step, sensitivity: .medium,
+        .digitalCrownRotation($crown, from: minDisplay, through: maxDisplay, by: 1, sensitivity: .low,
                                isContinuous: false, isHapticFeedbackEnabled: true)
-        .onChange(of: crown) { _, v in session.targetRangeYd = unit.toYards(v) }
-        .onAppear { crown = min(max(unit.display(session.targetRangeYd).rounded(), step), maxDisplay) }
+        .onChange(of: crown) { _, v in
+            let yards = unit.toYards(min(max(v.rounded(), minDisplay), maxDisplay))
+            if abs(yards - session.targetRangeYd) > 0.01 { session.targetRangeYd = yards }
+        }
+        .onAppear { crown = min(max(unit.display(session.targetRangeYd).rounded(), minDisplay), maxDisplay) }
+        .sheet(isPresented: $showKeypad) {
+            RangeKeypad(unit: unit, minValue: minDisplay, maxValue: maxDisplay) { value in
+                crown = value
+                session.targetRangeYd = unit.toYards(value)
+            }
+        }
     }
 }
 
@@ -96,6 +110,68 @@ private struct BDCLine: View {
             }
             .padding(.horizontal, 6).padding(.vertical, 3)
             .background(.orange.opacity(0.15), in: Capsule())
+        }
+    }
+}
+
+/// Number pad for typing a range on a 41mm screen.
+struct RangeKeypad: View {
+    let unit: RangeUnitW
+    let minValue: Double
+    let maxValue: Double
+    let onDone: (Double) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var entry = ""
+
+    private var value: Double? { Double(entry) }
+    private var valid: Bool { value.map { $0 >= minValue && $0 <= maxValue } ?? false }
+
+    var body: some View {
+        VStack(spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(entry.isEmpty ? "—" : entry)
+                    .font(.system(size: 22, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(entry.isEmpty || valid ? .primary : Color.red)
+                Text(unit.abbreviation).font(.caption2).foregroundStyle(.secondary)
+                if let value, !valid {
+                    Text(value > maxValue ? "max \(Int(maxValue))" : "min \(Int(minValue))")
+                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(.red)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            Grid(horizontalSpacing: 4, verticalSpacing: 3) {
+                ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], id: \.self) { row in
+                    GridRow { ForEach(row, id: \.self) { key($0) } }
+                }
+                GridRow {
+                    Button { if !entry.isEmpty { entry.removeLast() } } label: {
+                        Image(systemName: "delete.left").frame(maxWidth: .infinity, minHeight: 30, maxHeight: 30)
+                    }
+                    .accessibilityLabel("Delete")
+                    key("0")
+                    Button {
+                        if let value, valid { onDone(value); dismiss() }
+                    } label: {
+                        Image(systemName: "checkmark").fontWeight(.bold).frame(maxWidth: .infinity, minHeight: 30, maxHeight: 30)
+                    }
+                    .tint(.orange)
+                    .disabled(!valid)
+                    .accessibilityLabel("Set range")
+                }
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.roundedRectangle(radius: 8))
+            .controlSize(.mini)
+        }
+        .padding(.horizontal, 2)
+    }
+
+    private func key(_ digit: String) -> some View {
+        Button {
+            if entry.count < 4 && !(entry.isEmpty && digit == "0") { entry += digit }
+        } label: {
+            Text(digit).font(.system(size: 18, weight: .semibold, design: .rounded))
+                .frame(maxWidth: .infinity, minHeight: 30, maxHeight: 30)
         }
     }
 }
