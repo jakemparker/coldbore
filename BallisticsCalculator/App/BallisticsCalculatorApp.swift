@@ -18,6 +18,8 @@ struct BallisticsCalculatorApp: App {
         WindowGroup {
             RootView()
                 .environment(session)
+                .background { WatchSyncBridge() }
+                .task { PhoneSync.shared.activate() }
                 .onAppear {
                     SampleData.seedIfNeeded(container.mainContext)
                     SampleData.seedPersonalSetupsIfNeeded(container.mainContext)
