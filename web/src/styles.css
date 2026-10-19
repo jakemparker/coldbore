@@ -1,12 +1,11 @@
 :root {
-  --accent: #56632f;
-  --accent-soft: rgba(86, 99, 47, 0.12);
+  --accent: #ff6b1a;
+  --accent-soft: rgba(255, 107, 26, 0.14);
   --ink: #1e1e1e;
   --tan: #d6cfbe;
   --radius: 4px;
   --display: "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
   --mono: "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
-  --serif: "Libre Caslon Text", Georgia, serif;
   --bg: #f4f4f2;
   --card: #ffffff;
   --card-2: #f6f6f9;
@@ -25,13 +24,13 @@
     --card: #1c1c1c;
     --ink: #efefed;
     --tan: #4d4740;
-    --accent: #a0b068;
+    --accent: #ff7a33;
     --card-2: #232326;
     --text: #f2f2f4;
     --text-2: #9a9aa1;
     --line: rgba(255, 255, 255, 0.14);
     --bar: rgba(22, 22, 24, 0.92);
-    --accent-soft: rgba(160, 176, 104, 0.18);
+    --accent-soft: rgba(255, 122, 51, 0.2);
     color-scheme: dark;
   }
 }
@@ -53,7 +52,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .card.hero { border-top: 5px solid var(--ink); }
-.serif { font-family: var(--serif); font-style: italic; }
 .eyebrow { font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
 .display { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.02; }
 .mono { font-family: var(--mono); }

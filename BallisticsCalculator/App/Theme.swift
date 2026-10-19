@@ -3,12 +3,12 @@ import SwiftUI
 import UIKit
 
 /// Elite Ballistics visual language (option B, technical-outfitter style):
-/// heavy uppercase Roboto Condensed headings, Libre Caslon italic for spec notes,
-/// ink-black type and controls on white, olive accent, tan chips, near-square corners.
+/// heavy uppercase Roboto Condensed headings, system text for spec notes,
+/// ink-black type and controls on white, blaze-orange accent, tan chips, near-square corners.
 enum Brand {
-    /// Olive accent for readouts and highlights (#56632F).
-    static let accent = Color(light: .init(red: 86 / 255, green: 99 / 255, blue: 47 / 255, alpha: 1),
-                              dark: .init(red: 160 / 255, green: 176 / 255, blue: 104 / 255, alpha: 1))
+    /// Blaze orange accent for readouts and highlights (#FF6B1A).
+    static let accent = Color(light: .init(red: 1, green: 107 / 255, blue: 26 / 255, alpha: 1),
+                              dark: .init(red: 1, green: 122 / 255, blue: 51 / 255, alpha: 1))
     /// Ink black for type, rules and primary buttons (#1E1E1E).
     static let ink = Color(light: .init(red: 30 / 255, green: 30 / 255, blue: 30 / 255, alpha: 1),
                            dark: .init(red: 0.94, green: 0.94, blue: 0.93, alpha: 1))
@@ -54,11 +54,6 @@ extension Font {
         case .semibold: "RobotoCondensed-SemiBold"
         }
         return .custom(name, size: size * 1.12, relativeTo: style)
-    }
-
-    /// Editorial serif italic for spec notes (Libre Caslon Text).
-    static func serif(_ size: CGFloat, relativeTo style: TextStyle = .caption) -> Font {
-        .custom("LibreCaslonText-Italic", size: size, relativeTo: style)
     }
 }
 

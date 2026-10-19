@@ -127,7 +127,7 @@ struct SessionView: View {
             Image(systemName: icon).frame(width: 18).foregroundStyle(Brand.accent)
             VStack(alignment: .leading, spacing: 1) {
                 Text(name ?? "Not set").font(.subheadline.weight(.medium)).foregroundStyle(Brand.ink)
-                if let detail { Text(detail).font(.serif(12)).foregroundStyle(.secondary) }
+                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
             }
         }
     }
@@ -193,7 +193,7 @@ struct SolutionCard: View {
                 Text(unit.shortLabel.uppercased()).font(.mono(13, .medium)).foregroundStyle(.secondary)
             }
             .padding(.vertical, -6)
-            Text(direction.isEmpty ? "NO HOLD" : "\(direction) · \(Int(clicks.rounded())) CLICKS")
+            Text(direction.isEmpty ? "NO HOLD" : "\(direction) · \(Int(clicks.rounded())) CLICK\(Int(clicks.rounded()) == 1 ? "" : "S")")
                 .font(.mono(13, .semibold)).tracking(0.4)
                 .foregroundStyle(Brand.accent)
         }

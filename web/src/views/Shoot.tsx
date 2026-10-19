@@ -79,7 +79,7 @@ function Gear({ icon, name, detail }: { icon: ReactNode; name?: string; detail?:
       <span style={{ width: 20, display: 'flex', color: 'var(--accent)', marginTop: 1 }}>{icon}</span>
       <div className="grow">
         <div style={{ fontSize: 15, fontWeight: 500 }}>{name ?? 'Not set'}</div>
-        {detail && <div className="muted serif" style={{ fontSize: 12.5 }}>{detail}</div>}
+        {detail && <div className="muted small">{detail}</div>}
       </div>
     </div>
   )

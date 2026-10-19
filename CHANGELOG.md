@@ -6,9 +6,12 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 
 ## [Unreleased]
 ### Changed
-- **Redesign, option B** (iPhone, Web; Watch accent): technical-outfitter style. Heavy uppercase Roboto Condensed
-  headings and numbers, Libre Caslon italic for spec notes, ink-black type and controls on white, olive accent,
-  tan chips, near-square corners, black and outlined rectangular buttons. Fonts are open-license and bundled.
+- **Redesign** (iPhone, Web; Watch accent): technical-outfitter style. Heavy uppercase Roboto Condensed headings,
+  numbers and labels; system text for spec lines; ink-black type and controls on white (neutral dark mode);
+  blaze-orange accent (#FF6B1A); tan tags; near-square corners; black and outlined rectangular buttons.
+  Roboto Condensed is open-license (SIL OFL) and bundled, so it works offline.
+### Fixed
+- Readouts say "1 CLICK" (singular).
 
 ## [1.5.0] — 2026-10-19
 ### Added
