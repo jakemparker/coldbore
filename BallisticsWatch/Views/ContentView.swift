@@ -23,8 +23,12 @@ struct ContentView: View {
             .toolbar {
                 if store.profiles.count > 1 {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { showProfiles = true } label: { Image(systemName: "rectangle.stack") }
-                            .accessibilityLabel("Profiles")
+                        Button { showProfiles = true } label: {
+                            // Explicit color: the toolbar button is filled with the orange tint,
+                            // so a tinted glyph would disappear into it.
+                            Image(systemName: "rectangle.stack.fill").foregroundStyle(.white)
+                        }
+                        .accessibilityLabel("Profiles")
                     }
                 }
             }

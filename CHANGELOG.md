@@ -12,6 +12,10 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
   Roboto Condensed is open-license (SIL OFL) and bundled, so it works offline.
 ### Fixed
 - Readouts say "1 click" (singular).
+- iPhone: wind arrow and compass rose no longer spin the long way around when the angle crosses 0°
+  (e.g. wind lined up with the line of fire).
+- iPhone: Lock to compass / Enter bearing buttons center a larger icon beside the title.
+- Watch: profile switcher icon was invisible (orange on the orange toolbar button).
 
 ## [1.5.0] — 2026-10-19
 ### Added

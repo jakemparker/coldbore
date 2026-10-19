@@ -58,25 +58,24 @@ struct CompassCard: View {
                             session.lockShotDirection()
                         }
                     } label: {
-                        Label(session.directionLocked ? "Unlock" : "Lock to compass",
-                              systemImage: session.directionLocked ? "lock.open" : "location.north.circle")
-                            .frame(maxWidth: .infinity)
+                        ActionLabel(title: session.directionLocked ? "Unlock" : "Lock to compass",
+                                    systemImage: session.directionLocked ? "lock.open" : "location.north.circle")
+                            .padding(.vertical, 2)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Brand.ink)
                     .foregroundStyle(Brand.surface)
                     .buttonBorderShape(.roundedRectangle(radius: 3))
-                    .font(.display(18, .semibold, relativeTo: .body))
                     .disabled(session.location.heading == nil && !session.directionLocked)
                 }
                 Button {
                     showManualEntry = true
                 } label: {
-                    Label("Enter bearing", systemImage: "dial.medium").frame(maxWidth: .infinity)
+                    ActionLabel(title: "Enter bearing", systemImage: "dial.medium")
                 }
                 .buttonStyle(OutlineButtonStyle())
-                .font(.display(18, .semibold, relativeTo: .body))
             }
+            .fixedSize(horizontal: false, vertical: true)
 
             if !session.location.headingAvailable {
                 Text("Compass isn't available on this device — enter the bearing manually.")
@@ -87,6 +86,47 @@ struct CompassCard: View {
             }
         }
     }
+}
+
+/// Button content: a larger icon centered beside the title, so a two-line title
+/// doesn't leave an empty corner under the icon.
+private struct ActionLabel: View {
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.system(size: 24, weight: .medium))
+            Text(title)
+                .font(.display(18, .semibold, relativeTo: .body))
+                .multilineTextAlignment(.leading)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Rotates by the shortest path when the angle wraps (359° → 1° turns 2°, not −358°).
+private struct ContinuousRotation: ViewModifier {
+    let degrees: Double
+    @State private var shown: Double?
+
+    func body(content: Content) -> some View {
+        content
+            .rotationEffect(.degrees(shown ?? degrees))
+            .onChange(of: degrees) { _, new in
+                let current = shown ?? new
+                var delta = (new - current).truncatingRemainder(dividingBy: 360)
+                if delta > 180 { delta -= 360 } else if delta < -180 { delta += 360 }
+                withAnimation(.easeOut(duration: 0.2)) { shown = current + delta }
+            }
+    }
+}
+
+private extension View {
+    func continuousRotation(_ degrees: Double) -> some View { modifier(ContinuousRotation(degrees: degrees)) }
 }
 
 /// Rose rotated so the line of fire points up; wind arrow drawn relative to it.
@@ -123,14 +163,14 @@ struct CompassRose: View {
                             .rotationEffect(.degrees(Double(i) * 90))
                     }
                 }
-                .rotationEffect(.degrees(-shotAzimuth))
+                .continuousRotation(-shotAzimuth)
 
                 // Live compass heading when direction is locked.
                 if let liveHeading {
                     Capsule().fill(.green)
                         .frame(width: 3, height: 12)
                         .offset(y: -r + 6)
-                        .rotationEffect(.degrees(liveHeading - shotAzimuth))
+                        .continuousRotation(liveHeading - shotAzimuth)
                 }
 
                 // Line of fire.
@@ -147,12 +187,11 @@ struct CompassRose: View {
                         .stroke(.cyan, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                         .frame(width: 14, height: r * 0.55)
                         .offset(y: -r * 0.55)
-                        .rotationEffect(.degrees(windFromRelative))
+                        .continuousRotation(windFromRelative)
                 }
             }
             .frame(width: size, height: size)
             .frame(width: geo.size.width, height: geo.size.height)
-            .animation(.easeOut(duration: 0.2), value: shotAzimuth)
         }
     }
 }
