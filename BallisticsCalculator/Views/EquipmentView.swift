@@ -257,7 +257,8 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    LabeledContent("App", value: "Elite Ballistics \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                    LabeledContent("App", value: "Elite Ballistics")
+                    LabeledContent("Version", value: AppVersion.display)
                     LabeledContent("Solver", value: "Point-mass, RK4")
                     LabeledContent("Drag models", value: "G1, G7")
                     LabeledContent("Weather", value: "Open-Meteo")

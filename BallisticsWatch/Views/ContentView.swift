@@ -41,6 +41,7 @@ struct EmptyStateView: View {
             Text("No profiles yet").font(.headline)
             Text("Open Elite Ballistics on your iPhone. Your profiles will appear here automatically.")
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(AppVersion.display).font(.system(size: 10)).foregroundStyle(.tertiary)
         }
         .padding(.horizontal, 6)
     }
@@ -51,7 +52,8 @@ struct ProfilePicker: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        List(store.profiles) { p in
+        List {
+            ForEach(store.profiles) { p in
             Button {
                 store.selectedProfileID = p.id
                 dismiss()
@@ -67,6 +69,10 @@ struct ProfilePicker: View {
                     }
                 }
             }
+            }
+            Text("Elite Ballistics \(AppVersion.display)")
+                .font(.caption2).foregroundStyle(.secondary)
+                .listRowBackground(Color.clear)
         }
         .navigationTitle("Profiles")
     }

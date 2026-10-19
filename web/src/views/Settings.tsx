@@ -3,6 +3,7 @@ import { backupFileName, makeBackup, mergeData, parseBackup, summarize } from '.
 import { clampMaxRange, MAX_RANGE_PRESETS, useStore, type Data } from '../store'
 import { fmt, NumField, Sheet } from '../ui'
 import { useSession } from '../session'
+import { APP_BRANCH, APP_COMMIT, APP_VERSION, IS_PREVIEW } from '../version'
 import { WMM_MODEL } from '../ballistics/wmm'
 
 const LAST_BACKUP = 'eb-last-backup'
@@ -147,6 +148,8 @@ export function Settings() {
       <BackupSection />
       <div><div className="list-head">About</div><div className="list">
         <div className="field"><label>App</label><span className="muted">Elite Ballistics (web)</span></div>
+        <div className="field"><label>Version</label><span className="muted num">{APP_VERSION}{APP_COMMIT ? ` · ${APP_COMMIT}` : ''}</span></div>
+        {IS_PREVIEW && <div className="field"><label>Preview build</label><span className="accent small">{APP_BRANCH}</span></div>}
         <div className="field"><label>Solver</label><span className="muted">Point-mass, RK4</span></div>
         <div className="field"><label>Drag models</label><span className="muted">G1, G7</span></div>
         <div className="field"><label>Weather</label><span className="muted">Open-Meteo</span></div>
