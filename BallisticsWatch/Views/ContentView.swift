@@ -37,7 +37,7 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: "iphone.and.arrow.forward")
-                .font(.title2).foregroundStyle(.orange)
+                .font(.title2).foregroundStyle(.tint)
             Text("No profiles yet").font(.headline)
             Text("Open Elite Ballistics on your iPhone. Your profiles will appear here automatically.")
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -65,7 +65,7 @@ struct ProfilePicker: View {
                     }
                     Spacer()
                     if p.id == store.activeProfile?.id {
-                        Image(systemName: "checkmark").foregroundStyle(.orange)
+                        Image(systemName: "checkmark").foregroundStyle(.tint)
                     }
                 }
             }

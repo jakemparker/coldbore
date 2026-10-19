@@ -24,7 +24,7 @@ export default defineConfig({
         name: 'Elite Ballistics',
         short_name: 'Elite Ballistics',
         description: 'Ballistics calculator with live weather, compass, and BDC holdovers.',
-        theme_color: '#1c1f1a',
+        theme_color: '#1c1f21',
         background_color: '#f2f2f7',
         display: 'standalone',
         orientation: 'portrait',
@@ -35,7 +35,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         runtimeCaching: [{
           urlPattern: /^https:\/\/api\.open-meteo\.com\//,
           handler: 'NetworkFirst',

@@ -29,7 +29,7 @@ struct SessionView: View {
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Brand.background)
             .keyboardDoneButton()
             .navigationTitle("Shoot")
             .toolbar {
@@ -57,14 +57,16 @@ struct SessionView: View {
 
     @ViewBuilder
     private var profileCard: some View {
-        Card {
-            if profiles.isEmpty {
+        if profiles.isEmpty {
+            Card {
                 ContentUnavailableView(
                     "No Profiles",
                     systemImage: "rectangle.stack.badge.plus",
                     description: Text("Add a rifle, scope, and cartridge in Equipment, then combine them in Profiles.")
                 )
-            } else {
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
                 Menu {
                     ForEach(profiles) { profile in
                         Button {
@@ -78,39 +80,50 @@ struct SessionView: View {
                         }
                     }
                 } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("ACTIVE PROFILE").font(.caption2).foregroundStyle(.secondary)
-                            Text(activeProfile?.displayName ?? "Select").font(.title3.bold())
-                                .foregroundStyle(.primary)
+                    HStack(alignment: .center) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            SectionLabel("Active profile", color: Brand.blaze)
+                            Text((activeProfile?.displayName ?? "Select").uppercased())
+                                .font(.display(32, .bold, relativeTo: .title))
+                                .foregroundStyle(.white)
+                                .lineLimit(1).minimumScaleFactor(0.6)
                         }
                         Spacer()
-                        Image(systemName: "chevron.up.chevron.down").foregroundStyle(.secondary)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.55))
                     }
                 }
                 if let p = activeProfile {
-                    VStack(alignment: .leading, spacing: 4) {
+                    Rectangle().fill(.white.opacity(0.12)).frame(height: 1)
+                    VStack(alignment: .leading, spacing: 8) {
                         equipmentLine("figure.hunting", p.rifle?.displayName, p.rifle?.specSummary)
                         equipmentLine("scope", p.scope?.displayName, p.scope?.specSummary)
                         equipmentLine("circle.circle", p.cartridge?.displayName, p.cartridge?.specSummary)
-                        Text("Zero \(rangeUnit.display(p.zeroRangeYd).fmt(0)) \(rangeUnit.abbreviation)")
-                            .font(.caption).foregroundStyle(.secondary)
                     }
+                    Text("ZERO \(rangeUnit.display(p.zeroRangeYd).fmt(0)) \(rangeUnit.abbreviation.uppercased())")
+                        .font(.mono(11, .semibold)).tracking(0.8)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(.white.opacity(0.1), in: Capsule())
+                        .foregroundStyle(.white.opacity(0.85))
                     if !p.isComplete {
                         Label("This profile is missing a rifle, scope, or cartridge.", systemImage: "exclamationmark.triangle")
-                            .font(.footnote).foregroundStyle(.orange)
+                            .font(.footnote).foregroundStyle(Brand.blaze)
                     }
                 }
             }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Brand.charcoal, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
     }
 
     private func equipmentLine(_ icon: String, _ name: String?, _ detail: String?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: icon).frame(width: 18).foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(name ?? "Not set").font(.subheadline)
-                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: icon).frame(width: 18).foregroundStyle(Brand.blaze)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name ?? "Not set").font(.subheadline.weight(.medium)).foregroundStyle(.white)
+                if let detail { Text(detail).font(.mono(11, .regular)).foregroundStyle(.white.opacity(0.6)) }
             }
         }
     }
@@ -166,18 +179,19 @@ struct SolutionCard: View {
 
     private func correction(title: String, direction: String, value: Double, unit: AngularUnit, clicks: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title.uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            SectionLabel(title)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value.fmt(unit == .mrad ? 1 : 2))
-                    .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+                    .font(.display(64, .bold, relativeTo: .largeTitle)).monospacedDigit()
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text(unit.shortLabel).font(.headline).foregroundStyle(.secondary)
+                Text(unit.shortLabel.uppercased()).font(.mono(13, .medium)).foregroundStyle(.secondary)
             }
-            Text(direction.isEmpty ? "No hold" : "\(direction) · \(Int(clicks.rounded())) clicks")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.orange)
+            .padding(.vertical, -6)
+            Text(direction.isEmpty ? "NO HOLD" : "\(direction) · \(Int(clicks.rounded())) CLICKS")
+                .font(.mono(13, .semibold)).tracking(0.4)
+                .foregroundStyle(Brand.blaze)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -198,7 +212,7 @@ struct SolutionCard: View {
             }
         }
         .font(.caption)
-        .foregroundStyle(.orange)
+        .foregroundStyle(Brand.blaze)
     }
 }
 
@@ -219,12 +233,12 @@ struct RangeSelector: View {
 
         Card {
             HStack {
-                Text("TARGET RANGE").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                SectionLabel("Target Range")
                 Spacer()
             }
             HStack(spacing: 16) {
                 Button { display.wrappedValue = max(step, display.wrappedValue - step) } label: {
-                    Image(systemName: "minus.circle.fill").font(.title)
+                    Image(systemName: "minus.circle.fill").font(.system(size: 38)).foregroundStyle(Brand.blaze)
                 }
                 Spacer()
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -236,7 +250,7 @@ struct RangeSelector: View {
                         .keyboardType(.numberPad)
                         .focused($editing)
                         .multilineTextAlignment(.center)
-                        .font(.system(size: 36, weight: .bold, design: .rounded).monospacedDigit())
+                        .font(.display(54, .bold, relativeTo: .largeTitle)).monospacedDigit()
                         .frame(minWidth: 90)
                         .fixedSize()
                         .onChange(of: editing) { _, isEditing in
@@ -246,11 +260,11 @@ struct RangeSelector: View {
                                 display.wrappedValue = value
                             }
                         }
-                    Text(rangeUnit.abbreviation).font(.headline).foregroundStyle(.secondary)
+                    Text(rangeUnit.abbreviation.uppercased()).font(.mono(13, .medium)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button { display.wrappedValue += step } label: {
-                    Image(systemName: "plus.circle.fill").font(.title)
+                    Image(systemName: "plus.circle.fill").font(.system(size: 38)).foregroundStyle(Brand.blaze)
                 }
             }
             let upper = max(rangeUnit.display(MaxRange.clamped(maxRangeYd)).rounded(), step * 2)

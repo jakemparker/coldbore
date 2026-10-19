@@ -10,7 +10,7 @@ struct ConditionsCard: View {
 
         Card {
             HStack {
-                Text("CONDITIONS").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                SectionLabel("Conditions")
                 Spacer()
                 if session.isLoadingWeather {
                     ProgressView().controlSize(.small)
@@ -46,7 +46,7 @@ struct ConditionsCard: View {
 
             Group {
                 if let error = session.weatherError {
-                    Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Brand.blaze)
                 } else if session.conditionsEditedManually {
                     Label("Manual conditions", systemImage: "hand.raised")
                 } else if let w = session.weather {

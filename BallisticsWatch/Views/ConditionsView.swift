@@ -25,7 +25,7 @@ struct ConditionsView: View {
                     if session.loadingWeather {
                         Text("Updating…")
                     } else if let err = session.weatherError {
-                        Label(err, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                        Label(err, systemImage: "exclamationmark.triangle").foregroundStyle(.tint)
                     } else if let w = session.weather {
                         Text("Live · \(w.fetchedAt.formatted(date: .omitted, time: .shortened))")
                     } else {

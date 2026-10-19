@@ -158,7 +158,7 @@ struct RangeCardRow: View {
             .frame(maxWidth: .infinity, alignment: .trailing)
             Text(point.velocityFps.fmt(0))
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .foregroundStyle(point.mach < 1.1 ? .orange : .primary)
+                .foregroundStyle(point.mach < 1.1 ? Brand.blaze : Color.primary)
             Text(point.energyFtLb.fmt(0)).frame(maxWidth: .infinity, alignment: .trailing)
         }
         .font(.callout.monospacedDigit())
@@ -180,7 +180,7 @@ struct RangeCardExportView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Range Card").font(.title.bold())
                 Spacer()
-                Text("Elite Ballistics").font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
+                Text("Elite Ballistics").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.blaze)
             }
 
             VStack(alignment: .leading, spacing: 3) {
