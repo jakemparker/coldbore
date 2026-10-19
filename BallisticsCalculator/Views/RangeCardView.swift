@@ -108,6 +108,17 @@ struct RangeCardData {
     }
 
     func clicks(_ value: Double) -> Int { Int((abs(value) / click).rounded()) }
+
+    /// "40 clicks ↑" — negative elevation (inside the zero) means dial down.
+    func elevationClicks(_ value: Double) -> String {
+        let n = clicks(value)
+        return n == 0 ? "0 clicks" : "\(n) click\(n == 1 ? "" : "s") \(value >= 0 ? "↑" : "↓")"
+    }
+
+    func windClicks(_ value: Double) -> String {
+        let n = clicks(value)
+        return "\(n) click\(n == 1 ? "" : "s")"
+    }
 }
 
 struct RangeCardHeader: View {
@@ -137,12 +148,12 @@ struct RangeCardRow: View {
             Text(card.rangeUnit.display(point.rangeYd).fmt(0)).bold().frame(width: 52, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
                 Text(elev.fmt(card.digits))
-                Text("\(card.clicks(elev))c").font(.caption2).foregroundStyle(.secondary)
+                Text(card.elevationClicks(elev)).font(.caption2).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
             VStack(alignment: .trailing, spacing: 0) {
                 Text("\(wind >= 0 ? "R" : "L") \(abs(wind).fmt(card.digits))")
-                Text("\(card.clicks(wind))c").font(.caption2).foregroundStyle(.secondary)
+                Text(card.windClicks(wind)).font(.caption2).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
             Text(point.velocityFps.fmt(0))
@@ -205,7 +216,7 @@ struct RangeCardExportView: View {
             .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(white: 0.8)))
             .clipShape(RoundedRectangle(cornerRadius: 6))
 
-            Text("Elevation is dial-up; wind is the direction to dial. c = clicks at \(card.click.formatted()) \(card.unit.shortLabel) per click. Verify on paper before shooting game.")
+            Text("Clicks at \(card.click.formatted()) \(card.unit.shortLabel) per click. ↑/↓ is the elevation dial direction; L/R is the windage dial direction. Verify on paper before shooting game.")
                 .font(.caption2).foregroundStyle(.secondary)
         }
         .padding(28)
@@ -262,13 +273,13 @@ enum RangeCardExporter {
         lines.append(card.conditionsSummary)
         lines.append(card.createdAt.formatted(date: .abbreviated, time: .shortened))
         lines.append("")
-        lines.append(pad(card.rangeUnit.abbreviation, 5) + pad("Elev \(u)", 11) + pad("Wind \(u)", 13) + pad("fps", 7) + pad("ft·lb", 7))
+        lines.append(pad(card.rangeUnit.abbreviation, 5) + pad("Elev \(u)", 22) + pad("Wind \(u)", 20) + pad("fps", 7) + pad("ft·lb", 7))
         for pt in card.points {
             let e = pt.elevation(card.unit), w = pt.windage(card.unit)
             lines.append(
                 pad(card.rangeUnit.display(pt.rangeYd).fmt(0), 5)
-                + pad("\(e.fmt(card.digits)) (\(card.clicks(e))c)", 11)
-                + pad("\(w >= 0 ? "R" : "L") \(abs(w).fmt(card.digits)) (\(card.clicks(w))c)", 13)
+                + pad("\(e.fmt(card.digits)) (\(card.elevationClicks(e)))", 22)
+                + pad("\(w >= 0 ? "R" : "L") \(abs(w).fmt(card.digits)) (\(card.windClicks(w)))", 20)
                 + pad(pt.velocityFps.fmt(0), 7)
                 + pad(pt.energyFtLb.fmt(0), 7)
             )
