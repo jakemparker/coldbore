@@ -1,11 +1,15 @@
 import SwiftUI
+import WatchKit
 
 /// The main page: range on the Digital Crown, dial and BDC corrections.
 struct DopeView: View {
     @Environment(WatchStore.self) private var store
     @Environment(WatchSession.self) private var session
     let profile: ProfileSnapshot
-    @State private var crown: Double = 300
+    /// Raw continuous crown position; the accelerator turns its motion into yards.
+    @State private var crown: Double = 0
+    @State private var accel = CrownAccelerator(value: 300)
+    @State private var lastTick = 0.0
     @State private var showKeypad = false
 
     var body: some View {
@@ -47,16 +51,21 @@ struct DopeView: View {
         }
         .padding(.horizontal, 4)
         .focusable()
-        .digitalCrownRotation($crown, from: minDisplay, through: maxDisplay, by: 1, sensitivity: .low,
-                               isContinuous: false, isHapticFeedbackEnabled: true)
-        .onChange(of: crown) { _, v in
-            let yards = unit.toYards(min(max(v.rounded(), minDisplay), maxDisplay))
-            if abs(yards - session.targetRangeYd) > 0.01 { session.targetRangeYd = yards }
+        .digitalCrownRotation($crown, from: 0, through: 1000, sensitivity: .low,
+                               isContinuous: true, isHapticFeedbackEnabled: false)
+        .onChange(of: crown) { _, raw in
+            let now = Date().timeIntervalSinceReferenceDate
+            let v = accel.update(raw: raw, time: now, wrapSpan: 1000, range: minDisplay...maxDisplay).rounded()
+            let yards = unit.toYards(v)
+            guard abs(yards - session.targetRangeYd) > 0.01 else { return }
+            session.targetRangeYd = yards
+            // One tick per change, throttled so fast spins buzz rather than rattle.
+            if now - lastTick > 0.05 { WKInterfaceDevice.current().play(.click); lastTick = now }
         }
-        .onAppear { crown = min(max(unit.display(session.targetRangeYd).rounded(), minDisplay), maxDisplay) }
+        .onAppear { accel.reset(to: min(max(unit.display(session.targetRangeYd).rounded(), minDisplay), maxDisplay)) }
         .sheet(isPresented: $showKeypad) {
             RangeKeypad(unit: unit, minValue: minDisplay, maxValue: maxDisplay) { value in
-                crown = value
+                accel.reset(to: value)
                 session.targetRangeYd = unit.toYards(value)
             }
         }

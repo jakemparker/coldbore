@@ -162,3 +162,41 @@ struct SettingsSafetyTests {
         #expect(MaxRange.clamped(1000) == 1000)
     }
 }
+
+struct CrownAcceleratorTests {
+    private let range = 10.0...1500.0
+
+    /// Simulates turning `units` of crown over `seconds`, in small ticks.
+    private func turn(_ acc: inout CrownAccelerator, units: Double, seconds: Double, from raw: inout Double, t: inout Double) {
+        let ticks = 40
+        for _ in 0..<ticks {
+            raw += units / Double(ticks); t += seconds / Double(ticks)
+            acc.update(raw: raw, time: t, wrapSpan: 1000, range: range)
+        }
+    }
+
+    @Test func slowTurnsMoveOneToOne() {
+        var acc = CrownAccelerator(value: 300); var raw = 0.0, t = 0.0
+        acc.update(raw: raw, time: t, wrapSpan: 1000, range: range)
+        turn(&acc, units: 5, seconds: 2, from: &raw, t: &t)        // 2.5 units/s
+        #expect(abs(acc.value - 305) < 0.01)
+    }
+
+    @Test func fastSpinsMoveMuchFarther() {
+        var acc = CrownAccelerator(value: 300); var raw = 0.0, t = 0.0
+        acc.update(raw: raw, time: t, wrapSpan: 1000, range: range)
+        turn(&acc, units: 30, seconds: 0.4, from: &raw, t: &t)      // 75 units/s
+        #expect(acc.value > 500)
+        #expect(acc.value.truncatingRemainder(dividingBy: 25) == 0)  // lands on a round number
+    }
+
+    @Test func handlesCrownWrapAndClamps() {
+        var acc = CrownAccelerator(value: 20); var t = 0.0
+        acc.update(raw: 998, time: t, wrapSpan: 1000, range: range)
+        t += 0.5; acc.update(raw: 2, time: t, wrapSpan: 1000, range: range)  // +4 across the wrap
+        #expect(abs(acc.value - 24) < 0.01)
+        t += 0.5; acc.update(raw: 1, time: t, wrapSpan: 1000, range: range)
+        for _ in 0..<50 { t += 0.5; acc.update(raw: 1 - 0.5, time: t, wrapSpan: 1000, range: range) }
+        #expect(acc.value >= range.lowerBound)
+    }
+}
