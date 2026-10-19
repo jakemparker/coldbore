@@ -23,6 +23,7 @@ struct BallisticsCalculatorApp: App {
                     SampleData.seedPersonalSetupsIfNeeded(container.mainContext)
                     SampleData.seedARSetupIfNeeded(container.mainContext)
                     SampleData.fixARSightHeight(container.mainContext)
+                    SampleData.seed308With22InchIfNeeded(container.mainContext)
                     SampleData.upgradeScopes(container.mainContext)
                 }
         }

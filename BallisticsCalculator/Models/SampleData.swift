@@ -66,6 +66,30 @@ enum SampleData {
         UserDefaults.standard.set(true, forKey: key)
     }
 
+    /// Jake's 22″ .308 with a Viper HS BDC, added once. Bullet weight wasn't given;
+    /// 165 gr matches a G1 .446 load at 2,650 fps.
+    static func seed308With22InchIfNeeded(_ context: ModelContext) {
+        let key = "didSeed308x22V1"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        guard let scope = EquipmentLibrary.scopes
+            .first(where: { $0.model == "Viper HS BDC" && $0.magnification == "2.5-10x44" })?.make()
+        else { return }
+        scope.sightHeightIn = 1.5
+
+        let rifle = Rifle(name: ".308 Win 22″", caliber: ".308 Win", barrelLengthIn: 22, twistRateIn: 10)
+        let ammo = Cartridge(name: ".308 165 gr (G1 .446)", caliber: ".308 Win", bulletName: "165 gr",
+                             bulletWeightGr: 165, bulletDiameterIn: 0.308, bulletLengthIn: 1.15,
+                             ballisticCoefficient: 0.446, dragModel: .g1, muzzleVelocityFps: 2650)
+        let profile = ShootingProfile(name: ".308 22″ Viper", rifle: rifle, scope: scope, cartridge: ammo, zeroRangeYd: 175)
+
+        context.insert(rifle)
+        context.insert(scope)
+        context.insert(ammo)
+        context.insert(profile)
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: key)
+    }
+
     /// Jake's AR-556 setup, added once.
     static func seedARSetupIfNeeded(_ context: ModelContext) {
         let key = "didSeedARSetupV1"
