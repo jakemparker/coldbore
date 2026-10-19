@@ -6,6 +6,7 @@ import {
   rangeUnitAbbr, rifleSummary, scopeSummary, toDisplay, toYards, useStore, clampMaxRange, type Scope,
 } from '../store'
 import { clockPosition, compassPoint, norm, solveProfile, useSession, windRelative, type Conditions } from '../session'
+import { Icons } from '../icons'
 import { Card, fmt, Icon, NumberInput, NumField, Segmented, Sheet, Stat } from '../ui'
 import { RangeCard } from './RangeCard'
 
@@ -68,11 +69,8 @@ export function Shoot() {
   )
 }
 
-const GearIcon = {
-  rifle: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 10h14l6-2v3l-4 1.5H9l-2 5H4l1.5-5H2z"/></svg>,
-  scope: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/></svg>,
-  ammo: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M9 21V10c0-4 3-7 3-7s3 3 3 7v11z"/><path d="M9 17h6"/></svg>,
-}
+const GearIcon = { rifle: Icons.hunter(20), scope: Icons.scope(20), ammo: Icons.rings(20) }
+
 
 function Gear({ icon, name, detail }: { icon: ReactNode; name?: string; detail?: string }) {
   return (

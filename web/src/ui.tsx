@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { Icons } from './icons'
 
 export const fmt = (n: number, digits = 1) =>
   Number.isFinite(n) ? n.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }) : '—'
@@ -112,15 +113,7 @@ export function Sheet({ title, onClose, left, right, children }: {
 }
 
 export const Icon = {
-  scope: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>,
-  stack: <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="8" width="16" height="12" rx="3"/><rect x="6" y="5" width="12" height="2" rx="1"/><rect x="8" y="2.5" width="8" height="1.6" rx=".8"/></svg>,
-  tools: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M5 5l4 4M3.5 6.5l3-3 2 2-3 3z"/></svg>,
-  gear: <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 5-1.8-.6a7 7 0 0 0 0-1.8l1.8-.6-.9-2.3-1.8.6a7 7 0 0 0-1.3-1.3l.6-1.8-2.3-.9-.6 1.8a7 7 0 0 0-1.8 0l-.6-1.8-2.3.9.6 1.8a7 7 0 0 0-1.3 1.3l-1.8-.6-.9 2.3 1.8.6a7 7 0 0 0 0 1.8l-1.8.6.9 2.3 1.8-.6a7 7 0 0 0 1.3 1.3l-.6 1.8 2.3.9.6-1.8a7 7 0 0 0 1.8 0l.6 1.8 2.3-.9-.6-1.8a7 7 0 0 0 1.3-1.3l1.8.6Z"/></svg>,
-  table: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 14.5h18M9 5v14M15 5v14"/></svg>,
-  share: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>,
-  plus: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>,
-  refresh: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>,
-  sliders: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>,
-  chevron: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m9 6 6 6-6 6"/></svg>,
-  updown: <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></svg>,
+  scope: Icons.scope(), stack: Icons.stack(), tools: Icons.tools(), gear: Icons.gear(),
+  table: Icons.table(22), share: Icons.share(20), plus: Icons.plus(20), refresh: Icons.refresh(20),
+  sliders: Icons.sliders(20), chevron: Icons.chevron(), updown: Icons.updown(18),
 }
