@@ -10,7 +10,7 @@ struct BallisticsWatchApp: App {
             ContentView()
                 .environment(store)
                 .environment(session)
-                .tint(.orange)
+                .tint(Color("AccentColor"))
                 .task {
                     store.activate()
                     session.start()

@@ -28,7 +28,7 @@ export function Shoot() {
         )}
       </div>
 
-      <Card>
+      <Card className={data.profiles.length ? 'hero' : ''}>
         {data.profiles.length === 0 ? (
           <p className="muted small">No profiles yet. Add a rifle, scope and ammo in Equipment, then combine them in Profiles.</p>
         ) : (
@@ -36,9 +36,9 @@ export function Shoot() {
             <label className="row between" style={{ cursor: 'pointer', position: 'relative' }}>
               <div>
                 <div className="eyebrow accent">Active profile</div>
-                <div style={{ fontSize: 22, fontWeight: 750, color: 'var(--accent)' }}>{profileName(data, profile!)}</div>
+                <div className="display" style={{ fontSize: 34 }}>{profileName(data, profile!)}</div>
               </div>
-              <span className="accent">{Icon.updown}</span>
+              <span className="muted">{Icon.updown}</span>
               <select
                 aria-label="Active profile"
                 value={profile?.id}
@@ -48,11 +48,12 @@ export function Shoot() {
                 {data.profiles.map((p) => <option key={p.id} value={p.id}>{profileName(data, p)}</option>)}
               </select>
             </label>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div className="divider" />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <Gear icon={GearIcon.rifle} name={parts.rifle && displayRifle(parts.rifle)} detail={parts.rifle && rifleSummary(parts.rifle)} />
               <Gear icon={GearIcon.scope} name={parts.scope && displayScope(parts.scope)} detail={parts.scope && scopeSummary(parts.scope)} />
               <Gear icon={GearIcon.ammo} name={parts.cartridge && displayCartridge(parts.cartridge)} detail={parts.cartridge && cartridgeSummary(parts.cartridge)} />
-              <div className="muted small">Zero {fmt(toDisplay(data.settings, profile!.zeroRangeYd), 0)} {rangeUnitAbbr(data.settings)}</div>
+              <span className="chip">Zero {fmt(toDisplay(data.settings, profile!.zeroRangeYd), 0)} {rangeUnitAbbr(data.settings)}</span>
             </div>
             {!complete && <div className="warn">⚠︎ This profile is missing a rifle, scope or cartridge.</div>}
           </>
@@ -77,8 +78,8 @@ function Gear({ icon, name, detail }: { icon: ReactNode; name?: string; detail?:
     <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
       <span style={{ width: 20, display: 'flex', color: 'var(--accent)', marginTop: 1 }}>{icon}</span>
       <div className="grow">
-        <div style={{ fontSize: 15 }}>{name ?? 'Not set'}</div>
-        {detail && <div className="muted small">{detail}</div>}
+        <div style={{ fontSize: 15, fontWeight: 500 }}>{name ?? 'Not set'}</div>
+        {detail && <div className="muted serif" style={{ fontSize: 12.5 }}>{detail}</div>}
       </div>
     </div>
   )
@@ -141,9 +142,9 @@ function Correction({ title, value, digits, unit, direction, clicks }: {
       <div className="eyebrow">{title}</div>
       <div className="row" style={{ gap: 6, alignItems: 'baseline' }}>
         <span className="big">{fmt(value, digits)}</span>
-        <span className="muted" style={{ fontWeight: 600 }}>{unit}</span>
+        <span className="unit">{unit}</span>
       </div>
-      <div className="accent" style={{ fontWeight: 650 }}>{direction ? `${direction} · ${clicks} click${clicks === 1 ? '' : 's'}` : 'No hold'}</div>
+      <div className="readout" style={{ marginTop: 6 }}>{direction ? `${direction} · ${clicks} click${clicks === 1 ? '' : 's'}` : 'No hold'}</div>
     </div>
   )
 }
@@ -176,10 +177,10 @@ function BDCHoldSection({ scope, point }: { scope: Scope; point: TrajectoryPoint
           <div>
             <div className="eyebrow">Elevation</div>
             {elev.beyondReticle ? (
-              <><div style={{ fontWeight: 700 }}>Past bottom post</div><div className="accent small">Dial {dialClicks} clicks up, then hold center</div></>
+              <><div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>Past bottom post</div><div className="accent small">Dial {dialClicks} clicks up, then hold center</div></>
             ) : (
               <>
-                <div style={{ fontWeight: 700 }}>{elev.markName}</div>
+                <div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>{elev.markName}</div>
                 <div className={`small ${Math.abs(elev.missInches) > 4 ? 'accent' : 'muted'}`}>{miss(elev.missInches, 'high', 'low')}</div>
                 {Math.abs(elev.missInches) > 4 && <div className="accent small">or dial {dialClicks} clicks up</div>}
               </>
@@ -189,17 +190,17 @@ function BDCHoldSection({ scope, point }: { scope: Scope; point: TrajectoryPoint
             <div className="eyebrow">Wind</div>
             {windHold ? (
               <>
-                <div style={{ fontWeight: 700 }}>{windHold.beyondReticle ? `Past heavy bar ${side}` : `${windHold.markName} ${side}`}</div>
+                <div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>{windHold.beyondReticle ? `Past heavy bar ${side}` : `${windHold.markName} ${side}`}</div>
                 <div className={`small ${windHold.beyondReticle ? 'accent' : 'muted'}`}>
                   {windHold.beyondReticle ? `Hold ${fmt(Math.abs(windMOA))} ${spec.unit === 'MOA' ? 'MOA' : 'mil'} ${side}` : miss(windHold.missInches, side, side === 'right' ? 'left' : 'right')}
                 </div>
               </>
             ) : !hasWindMarks && windInches > 1.5 ? (
               <>
-                <div style={{ fontWeight: 700 }}>Hold {fmt(Math.abs(windMOA))} {spec.unit === 'MOA' ? 'MOA' : 'mil'} {side}</div>
+                <div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>Hold {fmt(Math.abs(windMOA))} {spec.unit === 'MOA' ? 'MOA' : 'mil'} {side}</div>
                 <div className="muted small">≈ {fmt(windInches)}″ — no wind marks on this reticle</div>
               </>
-            ) : (<><div style={{ fontWeight: 700 }}>No hold</div><div className="muted small">1.5″ or less drift</div></>)}
+            ) : (<><div className="display" style={{ fontSize: 22, fontWeight: 600, textTransform: 'none' }}>No hold</div><div className="muted small">1.5″ or less drift</div></>)}
           </div>
         </div>
       </div>
@@ -286,7 +287,7 @@ function RangeSelector() {
             onBlur={() => { const n = Number(typed); if (typed && n > 0) set(n); setTyped(null) }}
             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
           />
-          <span className="muted" style={{ fontWeight: 600 }}>{rangeUnitAbbr(settings)}</span>
+          <span className="unit">{rangeUnitAbbr(settings)}</span>
         </div>
         <button className="round" aria-label="Increase range" onClick={() => set(display + step)}>+</button>
       </div>
@@ -349,7 +350,7 @@ function CompassCard() {
         <Rose azimuth={c.shotAzimuthDeg} windRel={rel} windSpeed={c.windSpeedMph} live={s.directionLocked ? s.compass.heading : null} />
         <div className="grow" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div>
-            <div className="num" style={{ fontSize: 26, fontWeight: 800 }}>{Math.round(norm(c.shotAzimuthDeg)) % 360}° {compassPoint(c.shotAzimuthDeg)}</div>
+            <div className="num display" style={{ fontSize: 34 }}>{Math.round(norm(c.shotAzimuthDeg)) % 360}° {compassPoint(c.shotAzimuthDeg)}</div>
             <div className="muted tiny">{live && !s.compass.isTrueNorth ? 'magnetic bearing' : 'true bearing'}</div>
           </div>
           <div className="small">

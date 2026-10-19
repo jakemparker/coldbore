@@ -12,10 +12,10 @@ struct CompassCard: View {
 
         Card {
             HStack {
-                Text("SHOT DIRECTION").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                SectionLabel("Shot Direction")
                 Spacer()
                 if session.directionLocked {
-                    Label("Locked", systemImage: "lock.fill").font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                    Label("Locked", systemImage: "lock.fill").font(.caption.weight(.semibold)).foregroundStyle(Brand.accent)
                 } else if session.location.heading != nil {
                     Label("Live", systemImage: "location.north.line.fill").font(.caption.weight(.semibold)).foregroundStyle(.green)
                 }
@@ -33,7 +33,7 @@ struct CompassCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(Int(c.shotAzimuthDeg.rounded()) % 360)° \(c.shotAzimuthDeg.compassPoint)")
-                            .font(.title2.bold().monospacedDigit())
+                            .font(.display(34, .bold, relativeTo: .title)).monospacedDigit()
                         Text(session.location.isTrueNorth || !session.location.headingAvailable ? "true bearing" : "magnetic bearing")
                             .font(.caption2).foregroundStyle(.secondary)
                     }
@@ -58,19 +58,24 @@ struct CompassCard: View {
                             session.lockShotDirection()
                         }
                     } label: {
-                        Label(session.directionLocked ? "Unlock" : "Lock to Compass",
+                        Label(session.directionLocked ? "UNLOCK" : "LOCK TO COMPASS",
                               systemImage: session.directionLocked ? "lock.open" : "location.north.circle")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(Brand.ink)
+                    .foregroundStyle(Brand.surface)
+                    .buttonBorderShape(.roundedRectangle(radius: 3))
+                    .font(.display(18, .semibold, relativeTo: .body))
                     .disabled(session.location.heading == nil && !session.directionLocked)
                 }
                 Button {
                     showManualEntry = true
                 } label: {
-                    Label("Enter Bearing", systemImage: "dial.medium").frame(maxWidth: .infinity)
+                    Label("ENTER BEARING", systemImage: "dial.medium").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(OutlineButtonStyle())
+                .font(.display(18, .semibold, relativeTo: .body))
             }
 
             if !session.location.headingAvailable {
@@ -131,10 +136,10 @@ struct CompassRose: View {
                 // Line of fire.
                 Image(systemName: "arrowtriangle.up.fill")
                     .font(.system(size: 14))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Brand.accent)
                     .offset(y: -r * 0.55)
-                Rectangle().fill(.orange).frame(width: 2, height: r * 0.5).offset(y: -r * 0.25)
-                Circle().fill(.orange).frame(width: 8, height: 8)
+                Rectangle().fill(Brand.accent).frame(width: 2, height: r * 0.5).offset(y: -r * 0.25)
+                Circle().fill(Brand.accent).frame(width: 8, height: 8)
 
                 // Wind: arrow starts at the rim on the "from" side, points inward.
                 if windSpeed > 0.1 {

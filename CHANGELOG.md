@@ -4,6 +4,12 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 **MAJOR** for breaking changes or saved-data format changes, **MINOR** for new features, **PATCH** for bug fixes.
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
+## [Unreleased]
+### Changed
+- **Redesign, option B** (iPhone, Web; Watch accent): technical-outfitter style. Heavy uppercase Roboto Condensed
+  headings and numbers, Libre Caslon italic for spec notes, ink-black type and controls on white, olive accent,
+  tan chips, near-square corners, black and outlined rectangular buttons. Fonts are open-license and bundled.
+
 ## [1.5.0] — 2026-10-19
 ### Added
 - **Reticle catalog** (iPhone, Watch, Web): BDC holds for 14 published reticles in addition to Dead-Hold BDC:

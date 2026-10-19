@@ -50,10 +50,11 @@ struct StatTile: View {
     var detail: String? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption2).foregroundStyle(.secondary).textCase(.uppercase)
-            Text(value).font(.subheadline.monospacedDigit().weight(.semibold))
-            if let detail { Text(detail).font(.caption2).foregroundStyle(.secondary) }
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title.uppercased()).font(.mono(9.5, .medium)).tracking(0.6).foregroundStyle(.secondary)
+            Text(value).font(.display(21, .semibold, relativeTo: .body)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.7)
+            if let detail { Text(detail).font(.mono(9.5, .regular)).foregroundStyle(.secondary) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -66,7 +67,8 @@ struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) { content }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.hairline))
     }
 }
 

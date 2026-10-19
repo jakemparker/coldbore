@@ -14,7 +14,7 @@ struct ProfilesView: View {
                     Button { editing = profile } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(profile.displayName).font(.headline)
+                                Text(profile.displayName.uppercased()).font(.display(22, .semibold, relativeTo: .headline))
                                 Text([profile.rifle?.displayName, profile.scope?.displayName, profile.cartridge?.displayName]
                                     .map { $0 ?? "—" }.joined(separator: " · "))
                                     .font(.caption).foregroundStyle(.secondary)
@@ -23,14 +23,14 @@ struct ProfilesView: View {
                             }
                             Spacer()
                             if profile.id.uuidString == activeProfileID {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(.orange)
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.accent)
                             }
                         }
                     }
                     .tint(.primary)
                     .swipeActions(edge: .leading) {
                         Button("Use", systemImage: "scope") { activeProfileID = profile.id.uuidString }
-                            .tint(.orange)
+                            .tint(Brand.accent)
                     }
                 }
                 .onDelete { offsets in
@@ -43,6 +43,8 @@ struct ProfilesView: View {
                                            description: Text("A profile combines a rifle, scope, and cartridge with your zero."))
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Profiles")
             .toolbar {
                 Button("Add", systemImage: "plus") {

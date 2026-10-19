@@ -26,7 +26,7 @@ struct DopeView: View {
                         .font(.system(size: 30, weight: .bold, design: .rounded).monospacedDigit())
                     Text(unit.abbreviation).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                     Spacer()
-                    Image(systemName: "number.square").font(.caption).foregroundStyle(.orange)
+                    Image(systemName: "number.square").font(.caption).foregroundStyle(.tint)
                 }
                 .contentShape(Rectangle())
             }
@@ -92,7 +92,7 @@ private struct CorrectionRow: View {
         }
         Text(direction.isEmpty ? "No hold" : "\(direction) · \(clicks) click\(clicks == 1 ? "" : "s")")
             .font(.system(size: big ? 14 : 12, weight: .semibold))
-            .foregroundStyle(.orange)
+            .foregroundStyle(.tint)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 34)
             .padding(.top, -4)
@@ -111,7 +111,7 @@ private struct BDCLine: View {
         if let hold {
             let miss = abs(hold.missInches) < 0.5 ? "" : " \(hold.missInches > 0 ? "↑" : "↓")\(abs(hold.missInches).formatted(.number.precision(.fractionLength(1))))″"
             HStack(spacing: 4) {
-                Image(systemName: "scope").font(.caption2).foregroundStyle(.orange)
+                Image(systemName: "scope").font(.caption2).foregroundStyle(.tint)
                 Text(hold.beyondReticle ? "Past post — dial" : "\(hold.markName)\(miss)")
                     .font(.system(size: 12, weight: .semibold))
                     .lineLimit(1).minimumScaleFactor(0.7)
