@@ -23,19 +23,6 @@ struct BDCHoldPair {
         windage = wind?.reticlePosition == 0 || wind?.markName == reticle.windageMarks.first?.name ? nil : wind
         dialClicks = Int((point.elevation(scope.adjustmentUnit) / scope.clickValue).rounded())
     }
-
-    /// Short text for tables: "2nd hashmark ↓1.2″ · wind 1st hash R".
-    var compact: String {
-        var s = elevation.beyondReticle ? "Dial \(dialClicks)c" : "\(elevation.markName) \(BDCHoldPair.missText(elevation.missInches, up: "↑", down: "↓"))"
-        if let windage {
-            s += " · wind \(windage.beyondReticle ? "past bar" : windage.markName) \(windRight ? "R" : "L")"
-        }
-        return s
-    }
-
-    static func missText(_ inches: Double, up: String, down: String) -> String {
-        abs(inches) < 0.5 ? "" : "\(inches > 0 ? up : down)\(abs(inches).fmt(1))″"
-    }
 }
 
 struct BDCHoldSection: View {
