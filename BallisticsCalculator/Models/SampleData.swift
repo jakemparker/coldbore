@@ -47,6 +47,25 @@ enum SampleData {
         if changed { try? context.save() }
     }
 
+    /// Mil-spec AR rail (1.21″ over bore) + Vortex 30 mm cantilever CM-202 (1.59″ to scope center).
+    static let cantileverSightHeight = 2.8
+
+    /// The AR-556 profile first shipped with a generic 2.6″ sight height; Jake's
+    /// Strike Eagle sits on a Vortex cantilever. Bump it once, unless already edited.
+    static func fixARSightHeight(_ context: ModelContext) {
+        let key = "didFixARSightHeightV1"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        let profiles = (try? context.fetch(FetchDescriptor<ShootingProfile>())) ?? []
+        for profile in profiles where profile.name == "AR-556" {
+            if let scope = profile.scope, scope.model == "Strike Eagle AR-BDC3", abs(scope.sightHeightIn - 2.6) < 0.001 {
+                scope.sightHeightIn = cantileverSightHeight
+                scope.notes = "Vortex 30 mm cantilever mount (1.59″) on mil-spec AR rail (1.21″)."
+            }
+        }
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: key)
+    }
+
     /// Jake's AR-556 setup, added once.
     static func seedARSetupIfNeeded(_ context: ModelContext) {
         let key = "didSeedARSetupV1"
@@ -56,7 +75,7 @@ enum SampleData {
               let scope = EquipmentLibrary.scopes.first(where: { $0.model == "Strike Eagle AR-BDC3" && $0.magnification == "1-8x24" })?.make(),
               let ammo = EquipmentLibrary.cartridges.first(where: { $0.bullet == "FMJ (XM193)" })?.make()
         else { return }
-        scope.sightHeightIn = 2.6
+        scope.sightHeightIn = cantileverSightHeight
 
         let profile = ShootingProfile(name: "AR-556", rifle: rifle, scope: scope, cartridge: ammo, zeroRangeYd: 200)
         [rifle].forEach(context.insert)
