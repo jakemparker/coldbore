@@ -34,3 +34,48 @@ The app icon is drawn in code by `design/AppIcon.swift`. To redraw it, run `swif
 - The equipment library (`web/src/data/library.json`) is exported from the iOS catalog, so both apps offer the same presets.
 - Data is saved on each device in the browser, not synced.
 - To run locally: `cd web && npm install && npm run dev`. To deploy: `npx vercel deploy --prod` from `web/`.
+
+## Development workflow
+
+### Branches
+`main` always matches what's released. All work happens on a branch and goes into `main` through a pull request.
+
+| Branch | Use for | Example |
+|---|---|---|
+| `feature/<name>` | New features | `feature/primary-arms-acss` |
+| `fix/<name>` | Bug fixes | `fix/watch-crown-snapback` |
+| `release/<x.y.z>` | Version bump, changelog, and final checks before a release | `release/1.5.0` |
+
+```bash
+git switch main && git pull
+git switch -c feature/my-change
+# ...commit as you go...
+git push -u origin feature/my-change
+gh pr create --fill
+```
+
+Every pushed branch gets its own **Vercel preview deployment** (linked on the PR), so web changes can be tried before they go live. Merging to `main` deploys https://elite-ballistics.vercel.app.
+
+### Versions
+One version number covers the iPhone, Watch, and web apps, following [Semantic Versioning](https://semver.org):
+- **Patch** (1.5.0 → 1.5.1): bug fixes only.
+- **Minor** (1.5 → 1.6): new features that keep existing data and workflows working.
+- **Major** (1.x → 2.0): breaking changes, such as a saved-data format older versions can't read.
+
+### Releasing
+1. Branch `release/x.y.z` from `main`.
+2. Bump the version in three places:
+   - Xcode `MARKETING_VERSION` (app and watch targets)
+   - `web/package.json`
+   - Xcode `CURRENT_PROJECT_VERSION` (the build number). This must increase for every TestFlight or App Store upload.
+3. Add the release to `CHANGELOG.md`.
+4. Open a PR, check the Vercel preview, run the tests, and merge.
+5. Tag the merge commit and push the tag:
+   ```bash
+   git switch main && git pull
+   git tag -a vx.y.z -m "Elite Ballistics x.y.z"
+   git push origin vx.y.z
+   ```
+6. Install the new build on your devices (iPhone and Watch) from `main`.
+
+The version shows in **Settings → About** on the iPhone and web, and on the Watch's conditions page and profile list.

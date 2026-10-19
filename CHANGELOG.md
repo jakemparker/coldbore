@@ -1,0 +1,57 @@
+# Changelog
+
+All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](https://semver.org):
+**MAJOR** for breaking changes or saved-data format changes, **MINOR** for new features, **PATCH** for bug fixes.
+One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
+
+## [1.5.0] — 2026-10-19
+### Added
+- **Reticle catalog** (iPhone, Watch, Web): BDC holds for 14 published reticles in addition to Dead-Hold BDC:
+  Vortex AR-BDC3, AR-BDC2, EBR-2C MOA/MRAD; Leupold Boone & Crockett, Impact-29 MOA; Burris Ballistic Plex E1 and
+  original; Nikon BDC (FFP); Bushnell DOA-QBR; SIG BDC1; Trijicon Hunter Holds .308/.223 and MOA Precision Hunter.
+- MRAD reticle holds, first-focal-plane support, measured wind holds for reticles without wind marks.
+- Version and build number shown in Settings (iPhone, Web) and on the Watch.
+- This changelog and a branch-based release workflow (see README).
+### Changed
+- Strike Eagle AR-BDC3, Diamondback Tactical, and Burris Fullfield E1 library scopes come with their reticles.
+
+## [1.4.0] — 2026-10-19
+### Added
+- **Apple Watch app** (Series 9 41mm): range on the Digital Crown, dial corrections in clicks, BDC hold, compass
+  lock, live weather, profile switcher. Profiles sync from the iPhone and are cached for offline use.
+- Watch: tap-to-type range keypad; accelerated Crown (1-yard precision when slow, big jumps when fast).
+
+## [1.3.0] — 2026-10-19
+### Added
+- **Web app** (installable, works offline) at https://elite-ballistics.vercel.app with the same solver and library.
+- Web: backup export/import, icons matching iOS, automatic magnetic declination from GPS (NOAA WMM2025).
+- GitHub pushes deploy the web app automatically.
+
+## [1.2.1] — 2026-10-19
+### Fixed
+- iPhone: crash on launch after typing a partial value in Settings → Max range (now a preset picker).
+
+## [1.2.0] — 2026-10-19
+### Added
+- iPhone: range card shares as image, PDF, or text; column headers stay pinned while scrolling.
+### Changed
+- Range card shows "N clicks ↑/↓" instead of "Nc"; per-row BDC lines removed.
+
+## [1.1.0] — 2026-10-18
+### Added
+- iPhone: popular North American hunting library (49 rifle models, 65 scopes, 116 loads), model → caliber picker,
+  caliber-filtered ammo, multi-word search.
+- Personal profiles: 6.5 CM and .308 Vanguards, AR-556 (Strike Eagle on Vortex cantilever), .308 22″ Viper.
+
+## [1.0.0] — 2026-10-18
+### Added
+- iPhone app: rifle/scope/cartridge profiles, point-mass G1/G7 solver, live weather, compass shot direction,
+  Vortex Dead-Hold BDC holds, range card, app icon.
+
+[1.5.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.2.1...v1.3.0
+[1.2.1]: https://github.com/jakemparker/elite-ballistics/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/jakemparker/elite-ballistics/releases/tag/v1.0.0
