@@ -1,5 +1,90 @@
-import { clampMaxRange, MAX_RANGE_PRESETS, useStore } from '../store'
-import { NumField } from '../ui'
+import { useRef, useState } from 'react'
+import { backupFileName, makeBackup, mergeData, parseBackup, summarize } from '../backup'
+import { clampMaxRange, MAX_RANGE_PRESETS, useStore, type Data } from '../store'
+import { NumField, Sheet } from '../ui'
+
+const LAST_BACKUP = 'eb-last-backup'
+const readLastBackup = () => { try { return localStorage.getItem(LAST_BACKUP) } catch { return null } }
+
+function BackupSection() {
+  const { data, update } = useStore()
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [pending, setPending] = useState<Data | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const [lastBackup, setLastBackup] = useState(readLastBackup)
+
+  const flash = (m: string) => { setMessage(m); setTimeout(() => setMessage(null), 3000) }
+
+  const exportBackup = async () => {
+    const now = new Date()
+    const file = new File([JSON.stringify(makeBackup(data, now), null, 2)], backupFileName(now), { type: 'application/json' })
+    const saved = () => {
+      try { localStorage.setItem(LAST_BACKUP, now.toISOString()) } catch { /* ignore */ }
+      setLastBackup(now.toISOString())
+    }
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Elite Ballistics backup' })
+        saved()
+      } else {
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(file); a.download = file.name; a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+        saved(); flash('Backup downloaded')
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') flash('Couldn’t export the backup')
+    }
+  }
+
+  const chooseFile = async (f: File | undefined) => {
+    if (!f) return
+    try { setPending(parseBackup(await f.text())) } catch (e) { flash((e as Error).message) }
+    if (fileInput.current) fileInput.current.value = ''
+  }
+
+  const apply = (mode: 'add' | 'replace') => {
+    if (!pending) return
+    if (mode === 'replace' && !confirm('Replace all profiles and equipment on this device with the backup?')) return
+    update((d) => (mode === 'replace' ? pending : mergeData(d, pending)))
+    flash(mode === 'replace' ? 'Backup restored' : `Added ${summarize(pending)}`)
+    setPending(null)
+  }
+
+  return (
+    <div>
+      <div className="list-head">Backup</div>
+      <div className="list">
+        <button className="item accent" onClick={exportBackup}>⤴︎ Export backup</button>
+        <button className="item accent" onClick={() => fileInput.current?.click()}>⤵︎ Import backup</button>
+        <div className="field"><label>Last backup</label>
+          <span className="muted small">{lastBackup ? new Date(lastBackup).toLocaleDateString([], { dateStyle: 'medium' }) : 'Never'}</span>
+        </div>
+      </div>
+      <div className="list-foot">
+        Your profiles are saved only on this device. Export a backup file and keep it in Files, iCloud Drive, Google Drive, or text it to yourself.
+        Importing can restore everything or add a friend's profiles to yours.
+      </div>
+      <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={(e) => chooseFile(e.target.files?.[0])} />
+      {message && <div className="toast">{message}</div>}
+      {pending && (
+        <Sheet title="Import Backup" onClose={() => setPending(null)}>
+          <div className="list"><div className="field"><label>This backup has</label></div>
+            <div className="field"><span className="small">{summarize(pending)}</span></div>
+          </div>
+          <div className="list">
+            {pending.profiles.map((p) => <div key={p.id} className="field"><span className="small">{p.name || 'Untitled profile'}</span></div>)}
+          </div>
+          <div className="list">
+            <button className="item accent" style={{ justifyContent: 'center', fontWeight: 650 }} onClick={() => apply('add')}>Add to my data</button>
+            <button className="item" style={{ justifyContent: 'center', color: 'var(--danger)' }} onClick={() => apply('replace')}>Replace all my data</button>
+          </div>
+          <div className="list-foot">“Add” keeps everything you have and adds these as new copies. “Replace” restores this backup exactly, removing what's on this device now.</div>
+        </Sheet>
+      )}
+    </div>
+  )
+}
 
 export function Settings() {
   const { data, update } = useStore()
@@ -24,6 +109,7 @@ export function Settings() {
       <div><div className="list-head">Compass</div><div className="list">
         <NumField label="Magnetic declination" value={s.declinationDeg} onChange={(v) => set({ declinationDeg: Math.min(Math.max(v ?? 0, -30), 30) })} unit="° E" digits={1} />
       </div><div className="list-foot">Phone compasses in a browser read magnetic north. Enter your local declination (east positive) so wind angles line up with true-north weather. Montana ≈ 12°E, Pennsylvania ≈ −11° (W). Look yours up at ngdc.noaa.gov/geomag.</div></div>
+      <BackupSection />
       <div><div className="list-head">About</div><div className="list">
         <div className="field"><label>App</label><span className="muted">Elite Ballistics (web)</span></div>
         <div className="field"><label>Solver</label><span className="muted">Point-mass, RK4</span></div>
