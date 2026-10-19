@@ -22,7 +22,7 @@ function Shell() {
   })
   useEffect(() => { try { localStorage.setItem('eb-tab', tab) } catch { /* ignore */ } window.scrollTo(0, 0) }, [tab])
   return (
-    <SessionProvider declinationDeg={data.settings.declinationDeg}>
+    <SessionProvider settings={data.settings}>
       <main className="app">
         {tab === 'shoot' && <Shoot />}
         {tab === 'profiles' && <Profiles />}

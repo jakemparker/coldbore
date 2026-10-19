@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { STANDARD, solve, type Atmosphere, type BallisticSolution, type ShotParameters } from './ballistics/solver'
-import { clickStep, profileParts, type Data, type Profile } from './store'
+import { clickStep, profileParts, type Data, type Profile, type Settings } from './store'
+import { declinationAt } from './ballistics/wmm'
 
 export interface Conditions {
   atmosphere: Atmosphere
@@ -73,7 +74,7 @@ export { clickStep }
 // ---------- Compass ----------
 type CompassStatus = 'idle' | 'needs-permission' | 'waiting' | 'active' | 'unsupported' | 'denied'
 
-function useCompass(declinationDeg: number) {
+function useCompass(declinationDeg: number, declinationKnown: boolean) {
   const [heading, setHeading] = useState<number | null>(null)
   const [status, setStatus] = useState<CompassStatus>('idle')
   const [isTrueNorth, setTrueNorth] = useState(false)
@@ -81,6 +82,8 @@ function useCompass(declinationDeg: number) {
   const lastEmit = useRef(0)
   const declination = useRef(declinationDeg)
   declination.current = declinationDeg
+  const known = useRef(declinationKnown)
+  known.current = declinationKnown
 
   const handle = useCallback((e: DeviceOrientationEvent) => {
     const ios = (e as any).webkitCompassHeading as number | undefined
@@ -100,7 +103,7 @@ function useCompass(declinationDeg: number) {
     lastEmit.current = now
     const smoothed = norm((Math.atan2(smooth.current.s, smooth.current.c) * 180) / Math.PI)
     setHeading(norm(smoothed + declination.current))
-    setTrueNorth(declination.current !== 0)
+    setTrueNorth(known.current)
     setStatus('active')
   }, [])
 
@@ -132,7 +135,16 @@ function useCompass(declinationDeg: number) {
 }
 
 // ---------- Session ----------
+export interface DeclinationInfo {
+  value: number
+  source: 'auto' | 'manual'
+  /** True when auto is on but there's no GPS fix yet (manual value in use). */
+  waitingForLocation: boolean
+}
+
 interface SessionCtx {
+  position: { lat: number; lon: number; altKm: number } | null
+  declination: DeclinationInfo
   conditions: Conditions
   setConditions: (c: Conditions) => void
   conditionsEdited: boolean
@@ -153,7 +165,7 @@ interface SessionCtx {
 
 const Ctx = createContext<SessionCtx | null>(null)
 
-export function SessionProvider({ declinationDeg, children }: { declinationDeg: number; children: ReactNode }) {
+export function SessionProvider({ settings, children }: { settings: Settings; children: ReactNode }) {
   const [conditions, setConditions] = useState<Conditions>({
     atmosphere: STANDARD, windSpeedMph: 0, windFromDeg: 0, shotAzimuthDeg: 0, lookAngleDeg: 0, latitude: null, applyCoriolis: true,
   })
@@ -166,7 +178,14 @@ export function SessionProvider({ declinationDeg, children }: { declinationDeg: 
   const [weather, setWeather] = useState<Weather | null>(null)
   const [weatherError, setWeatherError] = useState<string | null>(null)
   const [loadingWeather, setLoading] = useState(false)
-  const compass = useCompass(declinationDeg)
+  const [position, setPosition] = useState<SessionCtx['position']>(null)
+
+  // Auto declination from the World Magnetic Model; falls back to the manual value.
+  const auto = settings.autoDeclination && position ? declinationAt(position.lat, position.lon, position.altKm) : null
+  const declination: DeclinationInfo = auto != null
+    ? { value: auto, source: 'auto', waitingForLocation: false }
+    : { value: settings.declinationDeg, source: 'manual', waitingForLocation: settings.autoDeclination && !position }
+  const compass = useCompass(declination.value, declination.source === 'auto' || settings.declinationDeg !== 0)
 
   useEffect(() => { try { localStorage.setItem('eb-target', String(targetRangeYd)) } catch { /* ignore */ } }, [targetRangeYd])
 
@@ -193,6 +212,8 @@ export function SessionProvider({ declinationDeg, children }: { declinationDeg: 
     setWeatherError(null)
     navigator.geolocation.getCurrentPosition(async (pos) => {
       const { latitude, longitude } = pos.coords
+      setPosition({ lat: latitude, lon: longitude, altKm: (pos.coords.altitude ?? 0) / 1000 })
+      setConditions((c) => ({ ...c, latitude }))
       try {
         const url = new URL('https://api.open-meteo.com/v1/forecast')
         url.searchParams.set('latitude', latitude.toFixed(4))
@@ -232,7 +253,7 @@ export function SessionProvider({ declinationDeg, children }: { declinationDeg: 
 
   return (
     <Ctx.Provider value={{
-      conditions, setConditions, conditionsEdited, setConditionsEdited, targetRangeYd, setTargetRangeYd,
+      position, declination, conditions, setConditions, conditionsEdited, setConditionsEdited, targetRangeYd, setTargetRangeYd,
       directionLocked, setDirectionLocked, bdcMagnification, setBdcMagnification, compass,
       weather, weatherError, loadingWeather, refreshWeather, applyWeather,
     }}>

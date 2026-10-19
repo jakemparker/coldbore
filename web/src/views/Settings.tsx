@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import { backupFileName, makeBackup, mergeData, parseBackup, summarize } from '../backup'
 import { clampMaxRange, MAX_RANGE_PRESETS, useStore, type Data } from '../store'
-import { NumField, Sheet } from '../ui'
+import { fmt, NumField, Sheet } from '../ui'
+import { useSession } from '../session'
+import { WMM_MODEL } from '../ballistics/wmm'
 
 const LAST_BACKUP = 'eb-last-backup'
 const readLastBackup = () => { try { return localStorage.getItem(LAST_BACKUP) } catch { return null } }
@@ -86,6 +88,41 @@ function BackupSection() {
   )
 }
 
+const fmtDecl = (d: number) => `${fmt(Math.abs(d), 1)}° ${d >= 0 ? 'E' : 'W'}`
+
+function DeclinationSection() {
+  const { data, update } = useStore()
+  const { declination, position, refreshWeather } = useSession()
+  const s = data.settings
+  const set = (patch: Partial<typeof s>) => update((d) => ({ ...d, settings: { ...d.settings, ...patch } }))
+  return (
+    <div><div className="list-head">Compass</div><div className="list">
+      <div className="field"><label>Auto declination</label>
+        <input type="checkbox" aria-label="Auto declination" checked={s.autoDeclination}
+          onChange={(e) => set({ autoDeclination: e.target.checked })} style={{ accentColor: 'var(--accent)', width: 22, height: 22 }} />
+      </div>
+      {s.autoDeclination && declination.source === 'auto' && (
+        <div className="field"><label>Magnetic declination</label>
+          <span className="num" style={{ fontWeight: 600 }}>{fmtDecl(declination.value)}</span>
+        </div>
+      )}
+      {s.autoDeclination && declination.waitingForLocation && (
+        <button className="item accent" onClick={refreshWeather}>Waiting for location — tap to retry</button>
+      )}
+      {(!s.autoDeclination || declination.source === 'manual') && (
+        <NumField label={s.autoDeclination ? 'Fallback declination' : 'Magnetic declination'} value={s.declinationDeg}
+          onChange={(v) => set({ declinationDeg: Math.min(Math.max(v ?? 0, -30), 30) })} unit="° E" digits={1} />
+      )}
+    </div><div className="list-foot">
+      {s.autoDeclination
+        ? declination.source === 'auto'
+          ? `Calculated for your location (${fmt(position!.lat, 2)}°, ${fmt(position!.lon, 2)}°) with NOAA's ${WMM_MODEL} magnetic model, so the compass reads true north to match the weather's wind direction.`
+          : 'Turns on automatically once location is allowed. Until then the fallback value is used (east positive, west negative).'
+        : 'Phone compasses in a browser read magnetic north. Enter your local declination (east positive, west negative) so wind angles line up with true-north weather.'}
+    </div></div>
+  )
+}
+
 export function Settings() {
   const { data, update } = useStore()
   const s = data.settings
@@ -106,9 +143,7 @@ export function Settings() {
           </select>
         </div>
       </div></div>
-      <div><div className="list-head">Compass</div><div className="list">
-        <NumField label="Magnetic declination" value={s.declinationDeg} onChange={(v) => set({ declinationDeg: Math.min(Math.max(v ?? 0, -30), 30) })} unit="° E" digits={1} />
-      </div><div className="list-foot">Phone compasses in a browser read magnetic north. Enter your local declination (east positive) so wind angles line up with true-north weather. Montana ≈ 12°E, Pennsylvania ≈ −11° (W). Look yours up at ngdc.noaa.gov/geomag.</div></div>
+      <DeclinationSection />
       <BackupSection />
       <div><div className="list-head">About</div><div className="list">
         <div className="field"><label>App</label><span className="muted">Elite Ballistics (web)</span></div>

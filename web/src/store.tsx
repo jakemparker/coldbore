@@ -24,7 +24,13 @@ export interface Profile {
   zeroRangeYd: number; zeroTempF: number; zeroPressureInHg: number; zeroHumidityPercent: number
   measuredMvFps: number | null; notes: string
 }
-export interface Settings { rangeUnit: 'yards' | 'meters'; maxRangeYd: number; declinationDeg: number }
+export interface Settings {
+  rangeUnit: 'yards' | 'meters'; maxRangeYd: number
+  /** Manual declination (°E), used when auto is off or location is unavailable. */
+  declinationDeg: number
+  /** Compute declination from GPS with the World Magnetic Model. */
+  autoDeclination: boolean
+}
 
 export interface Data {
   rifles: Rifle[]; scopes: Scope[]; cartridges: Cartridge[]; profiles: Profile[]
@@ -64,7 +70,7 @@ function seed(): Data {
   const p = { ...newProfile(), name: 'Example: 6.5 Creedmoor', rifleId: r.id, scopeId: s.id, cartridgeId: c.id }
   return {
     rifles: [r], scopes: [s], cartridges: [c], profiles: [p], activeProfileId: p.id,
-    settings: { rangeUnit: 'yards', maxRangeYd: 1000, declinationDeg: 0 },
+    settings: { rangeUnit: 'yards', maxRangeYd: 1000, declinationDeg: 0, autoDeclination: true },
   }
 }
 

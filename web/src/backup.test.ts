@@ -9,7 +9,7 @@ const sample = {
   cartridges: [{ id: 'c1', name: 'Fusion', manufacturer: 'Federal', caliber: '.308 Win', bulletName: 'Fusion SP', bulletWeightGr: 180, bulletDiameterIn: 0.308, bulletLengthIn: 1.21, bc: 0.503, dragModel: 'G1' as const, muzzleVelocityFps: 2600, mvReferenceTempF: 59, mvTempSensitivity: 0, notes: '' }],
   profiles: [{ id: 'p1', name: '.308 Vanguard', rifleId: 'r1', scopeId: 's1', cartridgeId: 'c1', zeroRangeYd: 100, zeroTempF: 59, zeroPressureInHg: 29.92, zeroHumidityPercent: 0, measuredMvFps: null, notes: '' }],
   activeProfileId: 'p1',
-  settings: { rangeUnit: 'yards' as const, maxRangeYd: 1000, declinationDeg: 12 },
+  settings: { rangeUnit: 'yards' as const, maxRangeYd: 1000, declinationDeg: 12, autoDeclination: true },
 }
 
 describe('backup', () => {

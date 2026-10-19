@@ -65,6 +65,7 @@ export function parseBackup(text: string): Data {
       rangeUnit: s.rangeUnit === 'meters' ? 'meters' : 'yards',
       maxRangeYd: clampMaxRange(num(s.maxRangeYd, 1000)),
       declinationDeg: Math.min(Math.max(num(s.declinationDeg, 0), -30), 30),
+      autoDeclination: s.autoDeclination !== false,
     },
   }
 }
