@@ -33,8 +33,10 @@ enum SampleData {
         guard let scopes = try? context.fetch(FetchDescriptor<Scope>()) else { return }
         var changed = false
         for scope in scopes where scope.bdcReticle == .none {
-            let text = "\(scope.reticle) \(scope.model)".lowercased()
-            if text.contains("dead-hold") || text.contains("deadhold") || text.contains("bdc") {
+            let reticle = scope.reticle.lowercased()
+            // Vortex hunting models named "… BDC" ship with Dead-Hold; AR-BDC and other brands' BDCs differ.
+            let deadHoldModel = scope.manufacturer == "Vortex" && scope.model.hasSuffix(" BDC")
+            if reticle.contains("dead-hold") || reticle.contains("deadhold") || deadHoldModel {
                 scope.bdcReticle = .deadHoldMOA
                 if scope.reticle.isEmpty || scope.reticle.lowercased().contains("dead-hold") {
                     scope.reticle = BDCReticle.deadHoldMOA.displayName
@@ -43,6 +45,26 @@ enum SampleData {
             }
         }
         if changed { try? context.save() }
+    }
+
+    /// Jake's AR-556 setup, added once.
+    static func seedARSetupIfNeeded(_ context: ModelContext) {
+        let key = "didSeedARSetupV1"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+
+        guard let rifle = EquipmentLibrary.rifles.first(where: { $0.manufacturer == "Ruger" && $0.model == "AR-556" })?.make(),
+              let scope = EquipmentLibrary.scopes.first(where: { $0.model == "Strike Eagle AR-BDC3" && $0.magnification == "1-8x24" })?.make(),
+              let ammo = EquipmentLibrary.cartridges.first(where: { $0.bullet == "FMJ (XM193)" })?.make()
+        else { return }
+        scope.sightHeightIn = 2.6
+
+        let profile = ShootingProfile(name: "AR-556", rifle: rifle, scope: scope, cartridge: ammo, zeroRangeYd: 200)
+        [rifle].forEach(context.insert)
+        [scope].forEach(context.insert)
+        [ammo].forEach(context.insert)
+        context.insert(profile)
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: key)
     }
 
     /// Jake's two hunting rifles, added once on first launch after this version installs.

@@ -15,6 +15,15 @@ extension EquipmentLibrary {
 
     // MARK: - Calibers
 
+    /// Calibers a chamber can safely fire, so the ammo list isn't needlessly narrow.
+    static func compatibleCalibers(_ caliber: String) -> [String] {
+        switch caliber {
+        case "5.56 NATO": ["5.56 NATO", ".223 Rem"]
+        case ".223 Wylde": [".223 Wylde", "5.56 NATO", ".223 Rem"]
+        default: [caliber]
+        }
+    }
+
     struct CaliberSpec {
         let twist: Double
         let magnum: Bool

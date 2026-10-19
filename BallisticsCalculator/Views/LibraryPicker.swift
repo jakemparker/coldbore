@@ -102,19 +102,23 @@ private struct LibraryList<Item: Identifiable>: View {
             .split(separator: " ").allSatisfy { haystack.contains($0) }
     }
 
+    /// The preferred caliber plus any it can safely fire (e.g. .223 in a 5.56 chamber).
+    private var preferred: [String] {
+        preferredSection.map(EquipmentLibrary.compatibleCalibers) ?? []
+    }
+
     private var filteringToPreferred: Bool {
-        onlyPreferred && !showAll && search.isEmpty
-            && preferredSection.map { p in items.contains { section($0) == p } } == true
+        onlyPreferred && !showAll && search.isEmpty && items.contains { preferred.contains(section($0)) }
     }
 
     private var grouped: [(key: String, items: [Item])] {
         var filtered = search.isEmpty ? items : items.filter(matches)
-        if filteringToPreferred { filtered = filtered.filter { section($0) == preferredSection } }
+        if filteringToPreferred { filtered = filtered.filter { preferred.contains(section($0)) } }
         let groups = Dictionary(grouping: filtered, by: section)
         return groups.keys
             .sorted { a, b in
-                if a == preferredSection { return true }
-                if b == preferredSection { return false }
+                let ia = preferred.firstIndex(of: a) ?? .max, ib = preferred.firstIndex(of: b) ?? .max
+                if ia != ib { return ia < ib }
                 return a.localizedStandardCompare(b) == .orderedAscending
             }
             .map { ($0, groups[$0]!) }
@@ -160,7 +164,7 @@ private struct LibraryList<Item: Identifiable>: View {
                     }
                 }
                 ForEach(grouped, id: \.key) { group in
-                    Section(group.key == preferredSection ? "\(group.key) · matches your rifle" : group.key) {
+                    Section(preferred.contains(group.key) ? "\(group.key) · fits your rifle" : group.key) {
                         if let drillDown, search.isEmpty {
                             ForEach(subgroups(group.items, by: drillDown), id: \.key) { sub in
                                 NavigationLink {

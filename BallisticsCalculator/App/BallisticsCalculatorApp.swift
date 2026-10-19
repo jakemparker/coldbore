@@ -21,6 +21,7 @@ struct BallisticsCalculatorApp: App {
                 .onAppear {
                     SampleData.seedIfNeeded(container.mainContext)
                     SampleData.seedPersonalSetupsIfNeeded(container.mainContext)
+                    SampleData.seedARSetupIfNeeded(container.mainContext)
                     SampleData.upgradeScopes(container.mainContext)
                 }
         }

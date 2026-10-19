@@ -137,3 +137,18 @@ struct EquipmentLibraryTests {
         }
     }
 }
+
+struct ARSetupTests {
+    @Test func fiveFiveSixRifleSeesTwoTwoThreeAmmo() {
+        #expect(EquipmentLibrary.compatibleCalibers("5.56 NATO").contains(".223 Rem"))
+        let loads = EquipmentLibrary.cartridges.filter { EquipmentLibrary.compatibleCalibers("5.56 NATO").contains($0.caliber) }
+        #expect(loads.contains { $0.weightGr == 60 && $0.bullet.contains("PSP") })
+        #expect(loads.contains { $0.bullet == "FMJ (XM193)" })
+    }
+
+    @Test func arBDCScopeIsNotTreatedAsDeadHold() {
+        let preset = EquipmentLibrary.scopes.first { $0.model == "Strike Eagle AR-BDC3" }!
+        #expect(preset.bdc == .none)
+        #expect(preset.clickValue == 0.5)
+    }
+}

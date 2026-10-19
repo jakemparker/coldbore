@@ -98,6 +98,8 @@ enum EquipmentLibrary {
         .init(manufacturer: "Accuracy International", model: "AT-X", caliber: "6.5 Creedmoor", barrelLengthIn: 26, twistRateIn: 8),
         .init(manufacturer: "Barrett", model: "MRAD", caliber: ".338 Lapua Mag", barrelLengthIn: 26, twistRateIn: 10),
         .init(manufacturer: "Generic", model: "AR-15 16\"", caliber: "5.56 NATO", barrelLengthIn: 16, twistRateIn: 7),
+        .init(manufacturer: "Ruger", model: "AR-556", caliber: "5.56 NATO", barrelLengthIn: 16.1, twistRateIn: 8),
+        .init(manufacturer: "Ruger", model: "AR-556 MPR", caliber: "5.56 NATO", barrelLengthIn: 18, twistRateIn: 8),
         .init(manufacturer: "Generic", model: "AR-15 18\" SPR", caliber: ".223 Wylde", barrelLengthIn: 18, twistRateIn: 8),
         .init(manufacturer: "Generic", model: "AR-10 18\"", caliber: ".308 Win", barrelLengthIn: 18, twistRateIn: 10),
         .init(manufacturer: "Generic", model: "AR-15 16\"", caliber: "6.5 Grendel", barrelLengthIn: 16, twistRateIn: 8),
@@ -113,6 +115,9 @@ enum EquipmentLibrary {
         .init(manufacturer: "Vortex", model: "Viper PST Gen II", magnification: "5-25x50", unit: .moa, clickValue: 0.25, elevationTravel: 65, sightHeightIn: 1.5),
         .init(manufacturer: "Vortex", model: "Venom", magnification: "5-25x56", unit: .mrad, clickValue: 0.1, elevationTravel: 0, sightHeightIn: 1.5),
         .init(manufacturer: "Vortex", model: "Strike Eagle", magnification: "5-25x56", unit: .mrad, clickValue: 0.1, elevationTravel: 0, sightHeightIn: 1.5),
+        // AR-15 optics sit higher over the bore (typical cantilever mount ≈ 2.6″).
+        .init(manufacturer: "Vortex", model: "Strike Eagle AR-BDC3", magnification: "1-8x24", unit: .moa, clickValue: 0.5, elevationTravel: 140, sightHeightIn: 2.6),
+        .init(manufacturer: "Vortex", model: "Strike Eagle AR-BDC3", magnification: "1-6x24", unit: .moa, clickValue: 0.5, elevationTravel: 0, sightHeightIn: 2.6),
         .init(manufacturer: "Vortex", model: "Diamondback Tactical", magnification: "6-24x50", unit: .moa, clickValue: 0.25, elevationTravel: 65, sightHeightIn: 1.5),
         .init(manufacturer: "Vortex", model: "Diamondback BDC", magnification: "4-12x40", unit: .moa, clickValue: 0.25, elevationTravel: 60, sightHeightIn: 1.5, bdc: .deadHoldMOA),
         .init(manufacturer: "Vortex", model: "Crossfire II BDC", magnification: "4-12x40", unit: .moa, clickValue: 0.25, elevationTravel: 50, sightHeightIn: 1.5, bdc: .deadHoldMOA),
@@ -152,7 +157,10 @@ enum EquipmentLibrary {
         // .223 / 5.56
         .init(manufacturer: "Federal", line: "Gold Medal", caliber: ".223 Rem", bullet: "Sierra MatchKing", weightGr: 77, diameterIn: 0.224, lengthIn: 0.99, bc: 0.372, model: .g1, velocityFps: 2720),
         .init(manufacturer: "Hornady", line: "Match", caliber: ".223 Rem", bullet: "ELD Match", weightGr: 73, diameterIn: 0.224, lengthIn: 0.99, bc: 0.200, model: .g7, velocityFps: 2790),
-        .init(manufacturer: "Federal", line: "American Eagle", caliber: "5.56 NATO", bullet: "FMJ (XM193)", weightGr: 55, diameterIn: 0.224, lengthIn: 0.74, bc: 0.243, model: .g1, velocityFps: 3240),
+        .init(manufacturer: "Federal", line: "American Eagle", caliber: "5.56 NATO", bullet: "FMJ (XM193)", weightGr: 55, diameterIn: 0.224, lengthIn: 0.74, bc: 0.243, model: .g1, velocityFps: 3165),
+        .init(manufacturer: "PMC", line: "X-TAC", caliber: "5.56 NATO", bullet: "FMJ-BT", weightGr: 55, diameterIn: 0.224, lengthIn: 0.74, bc: 0.243, model: .g1, velocityFps: 3120),
+        // Generic 60 gr pointed soft point (Hornady 60 gr SP bullet data); match velocity to your box.
+        .init(manufacturer: "Factory", line: "Soft Point", caliber: "5.56 NATO", bullet: "PSP (soft tip)", weightGr: 60, diameterIn: 0.224, lengthIn: 0.80, bc: 0.264, model: .g1, velocityFps: 3100),
         .init(manufacturer: "Hornady", line: "Black", caliber: "6.5 Grendel", bullet: "ELD Match", weightGr: 123, diameterIn: 0.264, lengthIn: 1.30, bc: 0.257, model: .g7, velocityFps: 2580),
         // .308
         .init(manufacturer: "Federal", line: "Gold Medal", caliber: ".308 Win", bullet: "Sierra MatchKing", weightGr: 175, diameterIn: 0.308, lengthIn: 1.24, bc: 0.505, model: .g1, velocityFps: 2600),
