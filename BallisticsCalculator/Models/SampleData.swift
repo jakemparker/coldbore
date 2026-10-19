@@ -1,0 +1,81 @@
+import Foundation
+import SwiftData
+
+/// Seeds one example setup on first launch so the app is usable immediately.
+enum SampleData {
+    static func seedIfNeeded(_ context: ModelContext) {
+        let count = (try? context.fetchCount(FetchDescriptor<ShootingProfile>())) ?? 0
+        guard count == 0, !UserDefaults.standard.bool(forKey: "didSeedSampleData") else { return }
+
+        let rifle = Rifle(name: "Tikka T3x Tac A1", manufacturer: "Tikka", model: "T3x TAC A1",
+                          caliber: "6.5 Creedmoor", barrelLengthIn: 24, twistRateIn: 8)
+        let scope = Scope(name: "Vortex Razor HD Gen III", manufacturer: "Vortex", model: "Razor HD Gen III",
+                          magnification: "6-36x56", adjustmentUnit: .mrad, clickValue: 0.1,
+                          sightHeightIn: 1.6, maxElevation: 28, reticle: "EBR-7D")
+        let cartridge = Cartridge(name: "Hornady 140 ELD Match", manufacturer: "Hornady",
+                                  caliber: "6.5 Creedmoor", bulletName: "ELD Match",
+                                  bulletWeightGr: 140, bulletDiameterIn: 0.264, bulletLengthIn: 1.41,
+                                  ballisticCoefficient: 0.315, dragModel: .g7, muzzleVelocityFps: 2710,
+                                  mvReferenceTempF: 59, mvTempSensitivity: 0.9)
+        let profile = ShootingProfile(name: "6.5 CM Match", rifle: rifle, scope: scope,
+                                      cartridge: cartridge, zeroRangeYd: 100)
+
+        context.insert(rifle)
+        context.insert(scope)
+        context.insert(cartridge)
+        context.insert(profile)
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: "didSeedSampleData")
+    }
+
+    /// Scopes saved before BDC support existed: recognize Dead-Hold reticles by name.
+    static func upgradeScopes(_ context: ModelContext) {
+        guard let scopes = try? context.fetch(FetchDescriptor<Scope>()) else { return }
+        var changed = false
+        for scope in scopes where scope.bdcReticle == .none {
+            let text = "\(scope.reticle) \(scope.model)".lowercased()
+            if text.contains("dead-hold") || text.contains("deadhold") || text.contains("bdc") {
+                scope.bdcReticle = .deadHoldMOA
+                if scope.reticle.isEmpty || scope.reticle.lowercased().contains("dead-hold") {
+                    scope.reticle = BDCReticle.deadHoldMOA.displayName
+                }
+                changed = true
+            }
+        }
+        if changed { try? context.save() }
+    }
+
+    /// Jake's two hunting rifles, added once on first launch after this version installs.
+    static func seedPersonalSetupsIfNeeded(_ context: ModelContext) {
+        let key = "didSeedPersonalSetupsV1"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+
+        func preset<T>(_ list: [T], _ match: (T) -> Bool) -> T { list.first(where: match)! }
+
+        let rifle65 = preset(EquipmentLibrary.rifles) { $0.model == "Vanguard" && $0.caliber == "6.5 Creedmoor" }.make()
+        let scope65 = preset(EquipmentLibrary.scopes) { $0.model == "Crossfire II BDC" }.make()
+        let ammo65 = preset(EquipmentLibrary.cartridges) { $0.caliber == "6.5 Creedmoor" && $0.bullet == "ELD-X" }.make()
+
+        let rifle308 = preset(EquipmentLibrary.rifles) { $0.model == "Vanguard" && $0.caliber == ".308 Win" }.make()
+        let scope308 = preset(EquipmentLibrary.scopes) { $0.model == "Diamondback BDC" }.make()
+        let ammo308 = preset(EquipmentLibrary.cartridges) { $0.line == "Fusion" && $0.caliber == ".308 Win" }.make()
+
+        for scope in [scope65, scope308] {
+            scope.sightHeightIn = 1.5
+        }
+
+        let profile65 = ShootingProfile(name: "6.5 CM Vanguard", rifle: rifle65, scope: scope65,
+                                        cartridge: ammo65, zeroRangeYd: 100)
+        let profile308 = ShootingProfile(name: ".308 Vanguard", rifle: rifle308, scope: scope308,
+                                         cartridge: ammo308, zeroRangeYd: 100)
+
+        [rifle65, rifle308].forEach(context.insert)
+        [scope65, scope308].forEach(context.insert)
+        [ammo65, ammo308].forEach(context.insert)
+        [profile65, profile308].forEach(context.insert)
+        try? context.save()
+
+        UserDefaults.standard.set(profile65.id.uuidString, forKey: "activeProfileID")
+        UserDefaults.standard.set(true, forKey: key)
+    }
+}

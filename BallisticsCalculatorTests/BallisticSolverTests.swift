@@ -1,0 +1,114 @@
+import Testing
+@testable import BallisticsCalculator
+
+struct BallisticSolverTests {
+    /// 6.5 Creedmoor, Hornady 140 ELD-M, standard atmosphere, 100 yd zero.
+    private var creedmoor: ShotParameters {
+        ShotParameters(muzzleVelocityFps: 2710, ballisticCoefficient: 0.315, dragModel: .g7,
+                       bulletWeightGr: 140, bulletDiameterIn: 0.264, bulletLengthIn: 0,
+                       twistRateIn: 8, twistRightHand: true, sightHeightIn: 1.5, zeroRangeYd: 100)
+    }
+
+    @Test func hitsLineOfSightAtZero() {
+        let s = BallisticSolver.solve(creedmoor, ranges: [100])
+        #expect(abs(s.points[0].dropIn) < 0.05)
+    }
+
+    @Test func matchesPublishedDropAt1000() {
+        let pt = BallisticSolver.solve(creedmoor, ranges: [1000]).points[0]
+        // Published tables: ~31 MOA, ~1,440 fps at 1000 yd.
+        #expect((30.0...32.5).contains(pt.elevation(.moa)))
+        #expect((1400.0...1490.0).contains(pt.velocityFps))
+    }
+
+    @Test func fullValueRightWindPushesLeft() {
+        var p = creedmoor
+        p.windSpeedMph = 10
+        p.windFromRelativeDeg = 90
+        let pt = BallisticSolver.solve(p, ranges: [1000]).points[0]
+        #expect(pt.windageIn < 0)
+        #expect((1.8...2.2).contains(pt.windage(.mrad).magnitude))
+    }
+
+    @Test func headwindHasNoLateralEffect() {
+        var p = creedmoor
+        p.windSpeedMph = 10
+        p.windFromRelativeDeg = 0
+        let pt = BallisticSolver.solve(p, ranges: [600]).points[0]
+        #expect(abs(pt.windageIn) < 0.01)
+    }
+
+    @Test func thinnerAirMeansLessDrop() {
+        var p = creedmoor
+        p.atmosphere = Atmosphere(temperatureF: 80, stationPressureInHg: 24.9, humidityPercent: 20)
+        let high = BallisticSolver.solve(p, ranges: [1000]).points[0]
+        let sea = BallisticSolver.solve(creedmoor, ranges: [1000]).points[0]
+        #expect(high.dropIn > sea.dropIn)
+    }
+
+    @Test func rightTwistDriftsRight() {
+        var p = creedmoor
+        p.bulletLengthIn = 1.41
+        let s = BallisticSolver.solve(p, ranges: [1000])
+        #expect(s.points[0].windageIn > 3)
+        #expect((s.stabilityFactor ?? 0) > 1.4)
+    }
+
+    @Test func shootingEastInNorthernHemisphereImpactsHigh() {
+        var p = creedmoor
+        p.latitudeDeg = 45
+        p.azimuthDeg = 90
+        let east = BallisticSolver.solve(p, ranges: [1000]).points[0]
+        let none = BallisticSolver.solve(creedmoor, ranges: [1000]).points[0]
+        #expect(east.dropIn > none.dropIn)
+        #expect(east.windageIn > 0)
+    }
+
+    @Test func relativeWindAngle() {
+        var c = ShootingConditions()
+        c.shotAzimuthDeg = 270
+        c.windFromDeg = 0
+        #expect(c.windFromRelativeDeg == 90)   // north wind on a westward shot comes from the right
+        #expect(90.0.clockPosition == "3:00")
+    }
+
+    @Test func standardAtmosphereDensity() {
+        #expect(abs(Atmosphere.standard.airDensity - 1.225) < 0.001)
+        #expect(abs(Atmosphere.standard.densityAltitudeFt) < 5)
+    }
+}
+
+struct BDCHoldTests {
+    private let marks = BDCReticle.deadHoldMOA.elevationMarks
+
+    @Test func picksNearestHashmark() {
+        let hold = BDCHold.compute(correctionMOA: 4.3, marks: marks, scale: 1, rangeYd: 300)!
+        #expect(hold.markName == "2nd hashmark")
+        #expect(hold.missInches > 0)            // 4.5 MOA mark > 4.3 needed → slightly high
+        #expect(!hold.beyondReticle)
+    }
+
+    @Test func flagsBeyondBottomPost() {
+        let hold = BDCHold.compute(correctionMOA: 14, marks: marks, scale: 1, rangeYd: 600)!
+        #expect(hold.beyondReticle)
+    }
+
+    @Test func lowerPowerMakesMarksSubtendMore() {
+        // At 6x on a 12x-calibrated reticle, the 1st hashmark (1.5) covers 3 MOA.
+        let hold = BDCHold.compute(correctionMOA: 3, marks: marks, scale: 2, rangeYd: 300)!
+        #expect(hold.markName == "1st hashmark")
+        #expect(abs(hold.missInches) < 0.1)
+    }
+
+    @Test func parsesMagnification() {
+        #expect(parseMagnification("4-12x40")! == (4, 12))
+        #expect(parseMagnification("10x42")! == (10, 10))
+    }
+}
+
+struct BDCCenterHoldTests {
+    @Test func holdsCenterForSmallCorrections() {
+        let hold = BDCHold.compute(correctionMOA: 0.82, marks: BDCReticle.deadHoldMOA.elevationMarks, scale: 1, rangeYd: 100)!
+        #expect(hold.markName == "Crosshair")
+    }
+}
