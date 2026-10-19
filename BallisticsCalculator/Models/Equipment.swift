@@ -70,6 +70,11 @@ final class Scope {
         self.reticle = reticle
     }
 
+    /// Click value guarded against 0/negative so click counts never divide by zero.
+    var clickStep: Double {
+        clickValue > 0 ? clickValue : (adjustmentUnit == .mrad ? 0.1 : 0.25)
+    }
+
     var bdcReticle: BDCReticle {
         get { BDCReticle(rawValue: bdcReticleRaw) ?? .none }
         set { bdcReticleRaw = newValue.rawValue }

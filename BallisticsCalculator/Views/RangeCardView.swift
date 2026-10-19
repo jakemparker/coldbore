@@ -13,7 +13,7 @@ struct RangeCardView: View {
     let profile: ShootingProfile
 
     private var card: RangeCardData {
-        let maxDisplay = rangeUnit.display(maxRangeYd)
+        let maxDisplay = rangeUnit.display(MaxRange.clamped(maxRangeYd))
         let ranges = stride(from: stepDisplay, through: maxDisplay, by: stepDisplay).map { rangeUnit.toYards($0) }
         return RangeCardData(profile: profile, conditions: session.conditions, rangeUnit: rangeUnit,
                              points: session.solution(for: profile, ranges: ranges)?.points ?? [])
@@ -98,7 +98,7 @@ struct RangeCardData {
     var createdAt = Date()
 
     var unit: AngularUnit { profile.scope?.adjustmentUnit ?? .mrad }
-    var click: Double { profile.scope?.clickValue ?? 0.1 }
+    var click: Double { profile.scope?.clickStep ?? 0.1 }
     var digits: Int { unit == .mrad ? 1 : 2 }
 
     var conditionsSummary: String {

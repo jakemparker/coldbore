@@ -80,6 +80,15 @@ final class SessionModel {
     }
 }
 
+/// Bounds for the user's max-range setting. Values outside these (e.g. a
+/// half-typed "1") previously made the range slider's bounds invalid and crashed.
+enum MaxRange {
+    static let presets: [Double] = [300, 500, 600, 800, 1000, 1200, 1500, 2000, 2500]
+    static func clamped(_ yards: Double) -> Double {
+        yards.isFinite ? min(max(yards, 300), 2500) : 1500
+    }
+}
+
 enum RangeUnit: String, CaseIterable, Identifiable {
     case yards, meters
     var id: String { rawValue }

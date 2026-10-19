@@ -247,7 +247,14 @@ struct SettingsView: View {
                     Picker("Range", selection: $rangeUnit) {
                         ForEach(RangeUnit.allCases) { Text($0.rawValue.capitalized).tag($0) }
                     }
-                    NumberField(label: "Max range", value: $maxRangeYd, unit: "yd", precision: 0)
+                    Picker("Max range", selection: Binding(
+                        get: { MaxRange.clamped(maxRangeYd) },
+                        set: { maxRangeYd = MaxRange.clamped($0) }
+                    )) {
+                        ForEach(MaxRange.presets, id: \.self) { yd in
+                            Text("\(rangeUnit.display(yd).fmt(0)) \(rangeUnit.abbreviation)").tag(yd)
+                        }
+                    }
                 }
                 Section {
                     LabeledContent("App", value: "Elite Ballistics \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")

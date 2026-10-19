@@ -152,3 +152,13 @@ struct ARSetupTests {
         #expect(preset.clickValue == 0.5)
     }
 }
+
+struct SettingsSafetyTests {
+    @Test func maxRangeIsAlwaysAValidSliderBound() {
+        for bad in [0, 1, 24, -50, .nan, .infinity, 99_999] as [Double] {
+            let v = MaxRange.clamped(bad)
+            #expect(v >= 300 && v <= 2500, "\(bad) → \(v)")
+        }
+        #expect(MaxRange.clamped(1000) == 1000)
+    }
+}

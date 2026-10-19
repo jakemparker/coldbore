@@ -125,7 +125,7 @@ struct SolutionCard: View {
 
     var body: some View {
         let unit = profile.scope?.adjustmentUnit ?? .mrad
-        let click = profile.scope?.clickValue ?? 0.1
+        let click = profile.scope?.clickStep ?? 0.1
         let solution = session.solution(for: profile, ranges: [session.targetRangeYd])
 
         Card {
@@ -253,7 +253,8 @@ struct RangeSelector: View {
                     Image(systemName: "plus.circle.fill").font(.title)
                 }
             }
-            Slider(value: display, in: step...rangeUnit.display(maxRangeYd).rounded(), step: step)
+            let upper = max(rangeUnit.display(MaxRange.clamped(maxRangeYd)).rounded(), step * 2)
+            Slider(value: display, in: step...upper, step: step)
         }
     }
 }

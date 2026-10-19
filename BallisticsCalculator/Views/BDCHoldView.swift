@@ -21,7 +21,7 @@ struct BDCHoldPair {
         windRight = windMOA >= 0
         let wind = BDCHold.compute(correctionMOA: abs(windMOA), marks: reticle.windageMarks, scale: scale, rangeYd: point.rangeYd)
         windage = wind?.reticlePosition == 0 || wind?.markName == reticle.windageMarks.first?.name ? nil : wind
-        dialClicks = Int((point.elevation(scope.adjustmentUnit) / scope.clickValue).rounded())
+        dialClicks = Int((point.elevation(scope.adjustmentUnit) / scope.clickStep).rounded())
     }
 }
 

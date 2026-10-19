@@ -60,7 +60,7 @@ final class ShootingProfile {
             twistRateIn: rifle.twistRateIn,
             twistRightHand: rifle.twistRightHand,
             sightHeightIn: scope.sightHeightIn,
-            zeroRangeYd: zeroRangeYd,
+            zeroRangeYd: max(zeroRangeYd, 10),
             zeroAtmosphere: zeroAtmosphere,
             atmosphere: conditions.atmosphere,
             windSpeedMph: conditions.windSpeedMph,
