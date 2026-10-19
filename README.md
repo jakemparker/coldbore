@@ -26,3 +26,11 @@ Point-mass 3-DOF trajectory with RK4 integration against the standard G1/G7 drag
 Source files: `BallisticsCalculator/Ballistics/`. Tests in `BallisticsCalculatorTests/` check results against published ballistics data.
 
 The app icon is drawn in code by `design/AppIcon.swift`. To redraw it, run `swift design/AppIcon.swift BallisticsCalculator/Assets.xcassets/AppIcon.appiconset/AppIcon.png`.
+
+## Web version
+`web/` is a React + Vite port of the app, deployed at **https://elite-ballistics.vercel.app**. It can be installed to a phone's home screen and works offline.
+
+- The solver is a line-for-line TypeScript port. `npm test` in `web/` checks it against reference trajectories exported from the Swift solver.
+- The equipment library (`web/src/data/library.json`) is exported from the iOS catalog, so both apps offer the same presets.
+- Data is saved on each device in the browser, not synced.
+- To run locally: `cd web && npm install && npm run dev`. To deploy: `npx vercel deploy --prod` from `web/`.
