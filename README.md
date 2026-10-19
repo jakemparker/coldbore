@@ -23,6 +23,6 @@ Point-mass 3-DOF trajectory with RK4 integration against the standard G1/G7 drag
 - Coriolis/Eötvös, from latitude and shot azimuth
 - Miller stability factor
 
-Source files: `BallisticsCalculator/Ballistics/`. Tests in `BallisticsCalculatorTests/` check results against published 6.5 Creedmoor data.
+Source files: `BallisticsCalculator/Ballistics/`. Tests in `BallisticsCalculatorTests/` check results against published ballistics data.
 
 The app icon is drawn in code by `design/AppIcon.swift`. To redraw it, run `swift design/AppIcon.swift BallisticsCalculator/Assets.xcassets/AppIcon.appiconset/AppIcon.png`.
