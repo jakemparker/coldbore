@@ -5,6 +5,8 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+
+## [1.6.0] — 2026-10-19
 ### Changed
 - **Redesign** (iPhone, Web; Watch accent): technical-outfitter style. Heavy Roboto Condensed headings, numbers and
   labels in sentence case (no all-caps or wide letter-spacing); system text for spec lines; ink-black type and controls on white (neutral dark mode);
@@ -62,6 +64,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - iPhone app: rifle/scope/cartridge profiles, point-mass G1/G7 solver, live weather, compass shot direction,
   Vortex Dead-Hold BDC holds, range card, app icon.
 
+[1.6.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.2.1...v1.3.0
