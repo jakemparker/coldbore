@@ -47,7 +47,7 @@ struct BDCHoldSection: View {
         if let hold = BDCHoldPair(scope: scope, point: point, power: power) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("BDC HOLD").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    SectionLabel("BDC hold")
                     Spacer()
                     Text(scope.bdcReticle.displayName).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
@@ -89,16 +89,16 @@ struct BDCHoldSection: View {
     @ViewBuilder
     private func elevationText(_ hold: BDCHoldPair) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("ELEVATION").font(.caption2).foregroundStyle(.secondary)
+            SectionLabel("Elevation")
             if hold.elevation.beyondReticle {
-                Text("Past bottom post").font(.headline)
-                Text("Dial \(hold.dialClicks) clicks up, then hold center").font(.caption).foregroundStyle(.orange)
+                Text("Past bottom post").font(.display(23, .semibold, relativeTo: .headline))
+                Text("Dial \(hold.dialClicks) clicks up, then hold center").font(.caption).foregroundStyle(Brand.accent)
             } else {
-                Text(hold.elevation.markName).font(.headline)
+                Text(hold.elevation.markName).font(.display(23, .semibold, relativeTo: .headline))
                 Text(missDescription(hold.elevation.missInches, high: "high", low: "low"))
-                    .font(.caption).foregroundStyle(abs(hold.elevation.missInches) > 4 ? .orange : .secondary)
+                    .font(.caption).foregroundStyle(abs(hold.elevation.missInches) > 4 ? Brand.accent : Color.secondary)
                 if abs(hold.elevation.missInches) > 4 {
-                    Text("or dial \(hold.dialClicks) clicks up").font(.caption).foregroundStyle(.orange)
+                    Text("or dial \(hold.dialClicks) clicks up").font(.caption).foregroundStyle(Brand.accent)
                 }
             }
         }
@@ -107,20 +107,20 @@ struct BDCHoldSection: View {
     @ViewBuilder
     private func windText(_ hold: BDCHoldPair) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("WIND").font(.caption2).foregroundStyle(.secondary)
+            SectionLabel("Wind")
             if let w = hold.windage {
                 let side = hold.windRight ? "right" : "left"
-                Text(w.beyondReticle ? "Past heavy bar \(side)" : "\(w.markName) \(side)").font(.headline)
+                Text(w.beyondReticle ? "Past heavy bar \(side)" : "\(w.markName) \(side)").font(.display(23, .semibold, relativeTo: .headline))
                 Text(w.beyondReticle
                      ? "Hold \(hold.windMOA.magnitude.fmt(1)) \(hold.reticleUnit.shortLabel) \(side)"
                      : missDescription(w.missInches, high: side, low: hold.windRight ? "left" : "right"))
-                    .font(.caption).foregroundStyle(w.beyondReticle ? .orange : .secondary)
+                    .font(.caption).foregroundStyle(w.beyondReticle ? Brand.accent : Color.secondary)
             } else if !hold.hasWindMarks && hold.windInches > 1.5 {
                 let side = hold.windRight ? "right" : "left"
-                Text("Hold \(hold.windMOA.magnitude.fmt(1)) \(hold.reticleUnit.shortLabel) \(side)").font(.headline)
+                Text("Hold \(hold.windMOA.magnitude.fmt(1)) \(hold.reticleUnit.shortLabel) \(side)").font(.display(23, .semibold, relativeTo: .headline))
                 Text("≈ \(hold.windInches.fmt(1))″ — no wind marks on this reticle").font(.caption).foregroundStyle(.secondary)
             } else {
-                Text("No hold").font(.headline)
+                Text("No hold").font(.display(23, .semibold, relativeTo: .headline))
                 Text("1.5″ or less drift").font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -187,8 +187,8 @@ struct ReticleDiagram: View {
             // Hold point.
             let hold = p(max(min(windage, field - 1), -(field - 1)), min(elevation, field - 1))
             let dot = CGRect(x: hold.x - 5, y: hold.y - 5, width: 10, height: 10)
-            ctx.fill(Path(ellipseIn: dot), with: .color(.orange))
-            ctx.stroke(Path(ellipseIn: dot.insetBy(dx: -3, dy: -3)), with: .color(.orange.opacity(0.5)), lineWidth: 1.5)
+            ctx.fill(Path(ellipseIn: dot), with: .color(Brand.accent))
+            ctx.stroke(Path(ellipseIn: dot.insetBy(dx: -3, dy: -3)), with: .color(Brand.accent.opacity(0.5)), lineWidth: 1.5)
         }
         .accessibilityLabel("Reticle hold diagram")
     }

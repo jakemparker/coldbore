@@ -4,6 +4,22 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 **MAJOR** for breaking changes or saved-data format changes, **MINOR** for new features, **PATCH** for bug fixes.
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
+## [Unreleased]
+
+## [1.6.0] — 2026-10-19
+### Changed
+- **Redesign** (iPhone, Web; Watch accent): technical-outfitter style. Heavy Roboto Condensed headings, numbers and
+  labels in sentence case (no all-caps or wide letter-spacing); system text for spec lines; ink-black type and controls on white (neutral dark mode);
+  blaze-orange accent (#FF6B1A); tan tags; near-square corners; black and outlined rectangular buttons.
+  Roboto Condensed is open-license (SIL OFL) and bundled, so it works offline.
+### Fixed
+- Readouts say "1 click" (singular).
+- iPhone: wind arrow and compass rose no longer spin the long way around when the angle crosses 0°
+  (e.g. wind lined up with the line of fire).
+- iPhone: Lock to compass / Enter bearing buttons center a larger icon beside the title.
+- iPhone: crash when tapping Lock to compass (theme colors resolved off the main thread during the compass animation).
+- Watch: profile switcher icon was invisible (orange on the orange toolbar button).
+
 ## [1.5.0] — 2026-10-19
 ### Added
 - **Reticle catalog** (iPhone, Watch, Web): BDC holds for 14 published reticles in addition to Dead-Hold BDC:
@@ -48,6 +64,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - iPhone app: rifle/scope/cartridge profiles, point-mass G1/G7 solver, live weather, compass shot direction,
   Vortex Dead-Hold BDC holds, range card, app icon.
 
+[1.6.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.2.1...v1.3.0

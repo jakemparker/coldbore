@@ -5,6 +5,11 @@ import SwiftUI
 struct BallisticsCalculatorApp: App {
     @State private var session = SessionModel()
 
+    init() {
+        Theme.registerFonts()
+        Theme.applyAppearance()
+    }
+
     let container: ModelContainer = {
         let schema = Schema([Rifle.self, Scope.self, Cartridge.self, ShootingProfile.self])
         do {
@@ -41,6 +46,6 @@ struct RootView: View {
             Tab("Equipment", systemImage: "wrench.and.screwdriver") { EquipmentView() }
             Tab("Settings", systemImage: "gearshape") { SettingsView() }
         }
-        .tint(.orange)
+        .tint(Brand.accent)
     }
 }

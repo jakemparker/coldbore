@@ -47,6 +47,8 @@ struct EquipmentView: View {
                     .onDelete { $0.forEach { context.delete(cartridges[$0]) } }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Equipment")
             .toolbar {
                 Button("Add", systemImage: "plus") {
@@ -75,7 +77,7 @@ struct EquipmentView: View {
     private func row(_ title: String, _ detail: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(title.isEmpty ? "Untitled" : title).font(.headline)
+                Text(title.isEmpty ? "Untitled" : title).font(.display(21, .semibold, relativeTo: .headline))
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -269,6 +271,8 @@ struct SettingsView: View {
                 }
             }
             .keyboardDoneButton()
+            .scrollContentBackground(.hidden)
+            .background(Brand.background)
             .navigationTitle("Settings")
         }
     }

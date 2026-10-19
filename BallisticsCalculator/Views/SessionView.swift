@@ -29,7 +29,7 @@ struct SessionView: View {
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Brand.background)
             .keyboardDoneButton()
             .navigationTitle("Shoot")
             .toolbar {
@@ -57,14 +57,16 @@ struct SessionView: View {
 
     @ViewBuilder
     private var profileCard: some View {
-        Card {
-            if profiles.isEmpty {
+        if profiles.isEmpty {
+            Card {
                 ContentUnavailableView(
                     "No Profiles",
                     systemImage: "rectangle.stack.badge.plus",
                     description: Text("Add a rifle, scope, and cartridge in Equipment, then combine them in Profiles.")
                 )
-            } else {
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
                 Menu {
                     ForEach(profiles) { profile in
                         Button {
@@ -78,38 +80,53 @@ struct SessionView: View {
                         }
                     }
                 } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("ACTIVE PROFILE").font(.caption2).foregroundStyle(.secondary)
-                            Text(activeProfile?.displayName ?? "Select").font(.title3.bold())
-                                .foregroundStyle(.primary)
+                    HStack(alignment: .center) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            SectionLabel("Active profile", color: Brand.accent)
+                            Text(activeProfile?.displayName ?? "Select a profile")
+                                .font(.display(34, .bold, relativeTo: .title))
+                                .foregroundStyle(Brand.ink)
+                                .lineLimit(1).minimumScaleFactor(0.6)
                         }
                         Spacer()
-                        Image(systemName: "chevron.up.chevron.down").foregroundStyle(.secondary)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
                     }
                 }
                 if let p = activeProfile {
-                    VStack(alignment: .leading, spacing: 4) {
+                    Rectangle().fill(Brand.hairline).frame(height: 1)
+                    VStack(alignment: .leading, spacing: 8) {
                         equipmentLine("figure.hunting", p.rifle?.displayName, p.rifle?.specSummary)
                         equipmentLine("scope", p.scope?.displayName, p.scope?.specSummary)
                         equipmentLine("circle.circle", p.cartridge?.displayName, p.cartridge?.specSummary)
-                        Text("Zero \(rangeUnit.display(p.zeroRangeYd).fmt(0)) \(rangeUnit.abbreviation)")
-                            .font(.caption).foregroundStyle(.secondary)
                     }
+                    Text("\(rangeUnit.display(p.zeroRangeYd).fmt(0)) \(rangeUnit.abbreviation) zero")
+                        .font(.mono(12, .semibold))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Brand.tan, in: RoundedRectangle(cornerRadius: 2))
+                        .foregroundStyle(Brand.ink)
                     if !p.isComplete {
                         Label("This profile is missing a rifle, scope, or cartridge.", systemImage: "exclamationmark.triangle")
-                            .font(.footnote).foregroundStyle(.orange)
+                            .font(.footnote).foregroundStyle(Brand.accent)
                     }
                 }
             }
+            .padding(16)
+            .padding(.top, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Brand.surface)
+            .overlay(alignment: .top) { Rectangle().fill(Brand.ink).frame(height: 5) }
+            .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.hairline))
         }
     }
 
     private func equipmentLine(_ icon: String, _ name: String?, _ detail: String?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: icon).frame(width: 18).foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(name ?? "Not set").font(.subheadline)
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: icon).frame(width: 18).foregroundStyle(Brand.accent)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name ?? "Not set").font(.subheadline.weight(.medium)).foregroundStyle(Brand.ink)
                 if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
             }
         }
@@ -134,10 +151,10 @@ struct SolutionCard: View {
                 let wind = pt.windage(unit)
 
                 HStack(alignment: .top) {
-                    correction(title: "Elevation", direction: elev >= 0 ? "UP" : "DOWN",
+                    correction(title: "Elevation", direction: elev >= 0 ? "Up" : "Down",
                                value: abs(elev), unit: unit, clicks: abs(elev) / click)
                     Divider()
-                    correction(title: "Windage", direction: abs(wind) < unit.fromRadians(0.00005) ? "" : (wind >= 0 ? "RIGHT" : "LEFT"),
+                    correction(title: "Windage", direction: abs(wind) < unit.fromRadians(0.00005) ? "" : (wind >= 0 ? "Right" : "Left"),
                                value: abs(wind), unit: unit, clicks: abs(wind) / click)
                 }
 
@@ -166,18 +183,19 @@ struct SolutionCard: View {
 
     private func correction(title: String, direction: String, value: Double, unit: AngularUnit, clicks: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title.uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            SectionLabel(title)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value.fmt(unit == .mrad ? 1 : 2))
-                    .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+                    .font(.display(64, .bold, relativeTo: .largeTitle)).monospacedDigit()
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text(unit.shortLabel).font(.headline).foregroundStyle(.secondary)
+                Text(unit.shortLabel).font(.mono(14, .medium)).foregroundStyle(.secondary)
             }
-            Text(direction.isEmpty ? "No hold" : "\(direction) · \(Int(clicks.rounded())) clicks")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.orange)
+            .padding(.vertical, -6)
+            Text(direction.isEmpty ? "No hold" : "\(direction) \(Int(clicks.rounded())) click\(Int(clicks.rounded()) == 1 ? "" : "s")")
+                .font(.mono(14, .semibold))
+                .foregroundStyle(Brand.accent)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -198,7 +216,7 @@ struct SolutionCard: View {
             }
         }
         .font(.caption)
-        .foregroundStyle(.orange)
+        .foregroundStyle(Brand.accent)
     }
 }
 
@@ -219,12 +237,12 @@ struct RangeSelector: View {
 
         Card {
             HStack {
-                Text("TARGET RANGE").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                SectionLabel("Target range")
                 Spacer()
             }
             HStack(spacing: 16) {
                 Button { display.wrappedValue = max(step, display.wrappedValue - step) } label: {
-                    Image(systemName: "minus.circle.fill").font(.title)
+                    Image(systemName: "minus.square.fill").font(.system(size: 38)).foregroundStyle(Brand.ink)
                 }
                 Spacer()
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -236,7 +254,7 @@ struct RangeSelector: View {
                         .keyboardType(.numberPad)
                         .focused($editing)
                         .multilineTextAlignment(.center)
-                        .font(.system(size: 36, weight: .bold, design: .rounded).monospacedDigit())
+                        .font(.display(54, .bold, relativeTo: .largeTitle)).monospacedDigit()
                         .frame(minWidth: 90)
                         .fixedSize()
                         .onChange(of: editing) { _, isEditing in
@@ -246,11 +264,11 @@ struct RangeSelector: View {
                                 display.wrappedValue = value
                             }
                         }
-                    Text(rangeUnit.abbreviation).font(.headline).foregroundStyle(.secondary)
+                    Text(rangeUnit.abbreviation).font(.mono(14, .medium)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button { display.wrappedValue += step } label: {
-                    Image(systemName: "plus.circle.fill").font(.title)
+                    Image(systemName: "plus.square.fill").font(.system(size: 38)).foregroundStyle(Brand.ink)
                 }
             }
             let upper = max(rangeUnit.display(MaxRange.clamped(maxRangeYd)).rounded(), step * 2)

@@ -26,7 +26,7 @@ struct DopeView: View {
                         .font(.system(size: 30, weight: .bold, design: .rounded).monospacedDigit())
                     Text(unit.abbreviation).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                     Spacer()
-                    Image(systemName: "number.square").font(.caption).foregroundStyle(.orange)
+                    Image(systemName: "number.square").font(.caption).foregroundStyle(.tint)
                 }
                 .contentShape(Rectangle())
             }
@@ -37,10 +37,10 @@ struct DopeView: View {
                 let u = profile.adjustmentUnit
                 let elev = pt.elevation(u), wind = pt.windage(u)
                 let digits = u == .mrad ? 1 : 2
-                CorrectionRow(label: "ELEV", value: abs(elev), digits: digits, unit: u.shortLabel,
-                              direction: elev >= 0 ? "UP" : "DOWN", clicks: Int((abs(elev) / profile.clickStep).rounded()), big: true)
-                CorrectionRow(label: "WIND", value: abs(wind), digits: digits, unit: u.shortLabel,
-                              direction: abs(wind) < 0.005 ? "" : (wind >= 0 ? "RIGHT" : "LEFT"),
+                CorrectionRow(label: "Elev", value: abs(elev), digits: digits, unit: u.shortLabel,
+                              direction: elev >= 0 ? "Up" : "Down", clicks: Int((abs(elev) / profile.clickStep).rounded()), big: true)
+                CorrectionRow(label: "Wind", value: abs(wind), digits: digits, unit: u.shortLabel,
+                              direction: abs(wind) < 0.005 ? "" : (wind >= 0 ? "Right" : "Left"),
                               clicks: Int((abs(wind) / profile.clickStep).rounded()), big: false)
                 if profile.bdcReticle != .none {
                     BDCLine(profile: profile, point: pt)
@@ -92,7 +92,7 @@ private struct CorrectionRow: View {
         }
         Text(direction.isEmpty ? "No hold" : "\(direction) · \(clicks) click\(clicks == 1 ? "" : "s")")
             .font(.system(size: big ? 14 : 12, weight: .semibold))
-            .foregroundStyle(.orange)
+            .foregroundStyle(.tint)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 34)
             .padding(.top, -4)
@@ -111,7 +111,7 @@ private struct BDCLine: View {
         if let hold {
             let miss = abs(hold.missInches) < 0.5 ? "" : " \(hold.missInches > 0 ? "↑" : "↓")\(abs(hold.missInches).formatted(.number.precision(.fractionLength(1))))″"
             HStack(spacing: 4) {
-                Image(systemName: "scope").font(.caption2).foregroundStyle(.orange)
+                Image(systemName: "scope").font(.caption2).foregroundStyle(.tint)
                 Text(hold.beyondReticle ? "Past post — dial" : "\(hold.markName)\(miss)")
                     .font(.system(size: 12, weight: .semibold))
                     .lineLimit(1).minimumScaleFactor(0.7)
