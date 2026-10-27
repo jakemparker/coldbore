@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { huntDisplayName, huntShots, OUTCOMES, outcomeLabel, shooterOf, targetOf, type Hunt, type RecordedShot } from '../shotlog'
 import { compassPoint, norm } from '../session'
 import { useStore } from '../store'
 import { Card, Icon, Segmented, Sheet } from '../ui'
 import { distanceText, metersText, PinIcon, ShotDiagram } from './RecordShot'
+
+const ShotMap = lazy(() => import('./ShotMap'))
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 const coords = (lat: number, lon: number) => `${lat.toFixed(5)}, ${lon.toFixed(5)}`
@@ -14,6 +16,8 @@ export function ShotLog() {
   const [openShot, setOpenShot] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<Hunt | null>(null)
   const hunts = [...data.hunts].sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+  const [focusId, setFocusId] = useState<string | null>(null)
+  const focused = hunts.find((h) => h.id === focusId) ?? hunts[0]
   const shot = data.shots.find((s) => s.id === openShot)
 
   return (
@@ -27,6 +31,14 @@ export function ShotLog() {
           </p>
         </Card>
       )}
+      {focused && (
+        <div>
+          <Suspense fallback={<div className="shot-map" style={{ height: 300 }} />}>
+            <ShotMap shots={data.shots} highlight={huntShots(data, focused.id).map((s) => s.id)} onSelect={setOpenShot} />
+          </Suspense>
+          <div className="list-foot">Showing {huntDisplayName(focused)}. Tap a pin for details.</div>
+        </div>
+      )}
       {hunts.map((h) => {
         const shots = huntShots(data, h.id)
         return (
@@ -35,7 +47,10 @@ export function ShotLog() {
               <button className="list-head plain-head" onClick={() => setRenaming(h)} aria-label={`Rename ${huntDisplayName(h)}`}>
                 {huntDisplayName(h)}
               </button>
-              <span className="muted tiny">{shots.length} shot{shots.length === 1 ? '' : 's'}</span>
+              <button className={`btn plain tiny${h.id === focused?.id ? '' : ' dim'}`} style={{ padding: '2px 4px' }}
+                onClick={() => { setFocusId(h.id); window.scrollTo({ top: 0, behavior: 'smooth' }) }} aria-pressed={h.id === focused?.id}>
+                {shots.length} shot{shots.length === 1 ? '' : 's'}{h.id === focused?.id ? ' · on map' : ' · show on map'}
+              </button>
             </div>
             <div className="list">
               {shots.map((s) => (
@@ -80,7 +95,9 @@ function ShotSheet({ shot, onClose }: { shot: RecordedShot; onClose: () => void 
 
   return (
     <Sheet title="Shot" onClose={close} left={<span />} right={<button className="btn plain" style={{ fontWeight: 700 }} onClick={close}>Done</button>}>
-      <ShotDiagram shooter={shooterOf(shot)} target={t} radiusM={shot.searchRadiusM} />
+      <Suspense fallback={<ShotDiagram shooter={shooterOf(shot)} target={t} radiusM={shot.searchRadiusM} />}>
+        <ShotMap shots={data.shots.filter((s) => s.huntId === shot.huntId)} highlight={[shot.id]} height={240} />
+      </Suspense>
       <div className="row">
         <a className="btn accent-fill grow" href={`https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=walking`} target="_blank" rel="noreferrer">Walk to pin</a>
         <button className="btn grow" onClick={() => navigator.clipboard?.writeText(dest)}>Copy coordinates</button>

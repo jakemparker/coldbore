@@ -81,6 +81,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sheet-body > * { flex-shrink: 0; }
 .field > .seg { flex: 1; }
 .seg button { white-space: nowrap; }
+.shot-map { position: relative; z-index: 0; isolation: isolate; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-2); overflow: hidden; }
+.shot-map .leaflet-control-attribution { font-size: 10px; }
+.map-pin { box-sizing: border-box; border-radius: 50%; background: #8a8a8f; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); cursor: pointer; position: relative; }
+.map-pin.on { background: var(--accent); }
+.map-pin::before, .map-pin::after { content: ''; position: absolute; background: #fff; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.map-pin::before { width: 50%; height: 2px; }
+.map-pin::after { width: 2px; height: 50%; }
+.btn.dim { color: var(--text-2); }
 .outcome { font-family: var(--mono); font-weight: 700; font-size: 13px; padding: 3px 9px; border-radius: 2px; background: var(--card-2); color: var(--text-2); white-space: nowrap; }
 .outcome.hit { background: var(--accent-soft); color: var(--accent); }
 .outcome.recovered { background: var(--accent); color: #fff; }
