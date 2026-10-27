@@ -76,6 +76,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.primary { background: var(--ink); color: var(--card); }
 .btn.plain { background: transparent; padding: 6px 8px; border-color: transparent; color: var(--accent); }
 .btn.block { width: 100%; }
+.btn.accent-fill { background: var(--accent); border-color: var(--accent); color: #fff; text-decoration: none; }
+.plain-head { border: 0; background: transparent; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+.sheet-body > * { flex-shrink: 0; }
+.field > .seg { flex: 1; }
+.seg button { white-space: nowrap; }
+.outcome { font-family: var(--mono); font-weight: 700; font-size: 13px; padding: 3px 9px; border-radius: 2px; background: var(--card-2); color: var(--text-2); white-space: nowrap; }
+.outcome.hit { background: var(--accent-soft); color: var(--accent); }
+.outcome.recovered { background: var(--accent); color: #fff; }
+.outcome.miss { background: var(--tan); color: var(--ink); }
 .btn:disabled { opacity: 0.4; cursor: default; }
 .icon-btn {
   border: 0; background: var(--card); color: var(--accent); width: 40px; height: 40px; border-radius: 20px;

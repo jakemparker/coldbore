@@ -5,6 +5,13 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+### Added
+- **Shot log** (Web): Record shot on the Shoot view saves your GPS position and accuracy, the shot bearing, the range
+  and look angle, and the active profile, and drops a pin where the animal stood using the same great-circle math as
+  the iPhone (ground distance for steep shots; search circle from GPS and compass accuracy, 3° for typed bearings).
+  It says why when it can't record (no location access or no shot direction). New Shots tab lists hunts (shots within
+  12 hours share a hunt; rename or delete) with a sketch of each shot, result (not sure, hit, miss, recovered), notes,
+  coordinates, and a Walk to pin link that opens walking directions. Shots are included in backups.
 
 ## [1.8.3] — 2026-11-16
 ### Fixed

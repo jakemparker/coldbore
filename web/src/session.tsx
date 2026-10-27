@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { STANDARD, solve, type Atmosphere, type BallisticSolution, type ShotParameters } from './ballistics/solver'
 import { clickStep, profileParts, type Data, type Profile, type Settings } from './store'
 import { declinationAt } from './ballistics/wmm'
+import type { ShotDraft } from './shotlog'
 
 export interface Conditions {
   atmosphere: Atmosphere
@@ -78,6 +79,8 @@ function useCompass(declinationDeg: number, declinationKnown: boolean) {
   const [heading, setHeading] = useState<number | null>(null)
   const [status, setStatus] = useState<CompassStatus>('idle')
   const [isTrueNorth, setTrueNorth] = useState(false)
+  /** iOS Safari reports compass accuracy in degrees; other browsers don't. */
+  const [accuracyDeg, setAccuracy] = useState<number | null>(null)
   const smooth = useRef<{ s: number; c: number } | null>(null)
   const lastEmit = useRef(0)
   const declination = useRef(declinationDeg)
@@ -87,6 +90,7 @@ function useCompass(declinationDeg: number, declinationKnown: boolean) {
 
   const handle = useCallback((e: DeviceOrientationEvent) => {
     const ios = (e as any).webkitCompassHeading as number | undefined
+    const acc = (e as any).webkitCompassAccuracy as number | undefined
     let raw: number | null = null
     if (typeof ios === 'number' && !Number.isNaN(ios)) raw = ios
     else if (e.absolute && e.alpha != null) raw = 360 - e.alpha
@@ -104,6 +108,7 @@ function useCompass(declinationDeg: number, declinationKnown: boolean) {
     const smoothed = norm((Math.atan2(smooth.current.s, smooth.current.c) * 180) / Math.PI)
     setHeading(norm(smoothed + declination.current))
     setTrueNorth(known.current)
+    setAccuracy(typeof acc === 'number' && acc >= 0 ? acc : null)
     setStatus('active')
   }, [])
 
@@ -131,7 +136,7 @@ function useCompass(declinationDeg: number, declinationKnown: boolean) {
     } catch { setStatus('denied') }
   }, [attach])
 
-  return { heading, status, isTrueNorth, requestPermission }
+  return { heading, status, isTrueNorth, accuracyDeg, requestPermission }
 }
 
 // ---------- Session ----------
@@ -161,7 +166,20 @@ interface SessionCtx {
   loadingWeather: boolean
   refreshWeather: () => void
   applyWeather: (w: Weather) => void
+  /** Locks the line of fire to the current compass heading. */
+  lockToCompass: () => void
+  /** A typed bearing from the manual entry sheet (always true north). */
+  setManualBearing: (deg: number) => void
+  /** True once location access has been refused. */
+  locationDenied: boolean
+  /** Why a shot can't be recorded right now, or null when it can. */
+  recordShotBlocker: string | null
+  /** Captures the shooter's position, bearing and range for a new shot pin. */
+  captureShot: (profileName: string) => Promise<ShotDraft>
 }
+
+/** Phone compasses that don't report accuracy are assumed good to about this. */
+export const UNKNOWN_COMPASS_ACCURACY_DEG = 10
 
 const Ctx = createContext<SessionCtx | null>(null)
 
@@ -179,6 +197,9 @@ export function SessionProvider({ settings, children }: { settings: Settings; ch
   const [weatherError, setWeatherError] = useState<string | null>(null)
   const [loadingWeather, setLoading] = useState(false)
   const [position, setPosition] = useState<SessionCtx['position']>(null)
+  const [locationDenied, setLocationDenied] = useState(false)
+  // Where the locked bearing came from, so the pin's search circle reflects it.
+  const [lockedBearing, setLockedBearing] = useState<{ isTrue: boolean; accuracyDeg: number | null } | null>(null)
 
   // Auto declination from the World Magnetic Model; falls back to the manual value.
   const auto = settings.autoDeclination && position ? declinationAt(position.lat, position.lon, position.altKm) : null
@@ -213,6 +234,7 @@ export function SessionProvider({ settings, children }: { settings: Settings; ch
     navigator.geolocation.getCurrentPosition(async (pos) => {
       const { latitude, longitude } = pos.coords
       setPosition({ lat: latitude, lon: longitude, altKm: (pos.coords.altitude ?? 0) / 1000 })
+      setLocationDenied(false)
       setConditions((c) => ({ ...c, latitude }))
       try {
         const url = new URL('https://api.open-meteo.com/v1/forecast')
@@ -243,6 +265,7 @@ export function SessionProvider({ settings, children }: { settings: Settings; ch
       }
     }, (err) => {
       setLoading(false)
+      if (err.code === err.PERMISSION_DENIED) setLocationDenied(true)
       setWeatherError(err.code === err.PERMISSION_DENIED
         ? 'Location access is off. Allow it in your browser settings, or enter conditions manually.'
         : 'Couldn’t get your location. Enter conditions manually.')
@@ -251,11 +274,70 @@ export function SessionProvider({ settings, children }: { settings: Settings; ch
 
   useEffect(() => { refreshWeather() }, [refreshWeather])
 
+  // Follow permission changes where the browser reports them (not Safari before 16).
+  useEffect(() => {
+    let status: PermissionStatus | undefined
+    const sync = () => { if (status) setLocationDenied(status.state === 'denied') }
+    navigator.permissions?.query({ name: 'geolocation' }).then((s) => { status = s; sync(); s.addEventListener('change', sync) }).catch(() => {})
+    return () => status?.removeEventListener('change', sync)
+  }, [])
+
+  const setLocked = useCallback((locked: boolean) => {
+    setDirectionLocked(locked)
+    if (!locked) setLockedBearing(null)
+  }, [])
+
+  const lockToCompass = useCallback(() => {
+    if (compass.heading == null) return
+    setConditions((c) => ({ ...c, shotAzimuthDeg: compass.heading! }))
+    setLockedBearing({ isTrue: compass.isTrueNorth, accuracyDeg: compass.accuracyDeg ?? UNKNOWN_COMPASS_ACCURACY_DEG })
+    setDirectionLocked(true)
+  }, [compass.heading, compass.isTrueNorth, compass.accuracyDeg])
+
+  const setManualBearing = useCallback((deg: number) => {
+    setConditions((c) => ({ ...c, shotAzimuthDeg: norm(deg) }))
+    setLockedBearing({ isTrue: true, accuracyDeg: null })
+    setDirectionLocked(true)
+  }, [])
+
+  const hasBearing = directionLocked || compass.status === 'active'
+  const recordShotBlocker = !('geolocation' in navigator) ? 'Location isn’t available in this browser, so shots can’t be recorded.'
+    : locationDenied ? 'Turn on location access for this site to record shots.'
+    : !hasBearing ? 'Set a shot direction first: lock to the compass or enter a bearing.'
+    : null
+
+  const captureShot = useCallback((profileName: string) => new Promise<ShotDraft>((resolve, reject) => {
+    if (recordShotBlocker) return reject(new Error(recordShotBlocker))
+    // Snapshot the bearing now; the GPS fix can take a few seconds.
+    const bearing = directionLocked && lockedBearing ? { deg: conditions.shotAzimuthDeg, ...lockedBearing }
+      : directionLocked ? { deg: conditions.shotAzimuthDeg, isTrue: true, accuracyDeg: null }
+      : { deg: compass.heading ?? conditions.shotAzimuthDeg, isTrue: compass.isTrueNorth, accuracyDeg: compass.accuracyDeg ?? UNKNOWN_COMPASS_ACCURACY_DEG }
+    const range = targetRangeYd, look = conditions.lookAngleDeg
+    // The weather fix is coarse and may be old, so ask for a fresh, precise one.
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const { latitude, longitude, accuracy } = pos.coords
+      setPosition({ lat: latitude, lon: longitude, altKm: (pos.coords.altitude ?? 0) / 1000 })
+      setLocationDenied(false)
+      resolve({
+        shooter: { latitude, longitude }, gpsAccuracyM: Math.max(accuracy ?? 0, 0),
+        rangeYd: range, lookAngleDeg: look, bearingDeg: norm(bearing.deg),
+        bearingIsTrue: bearing.isTrue, headingAccuracyDeg: bearing.accuracyDeg, profileName,
+      })
+    }, (err) => {
+      if (err.code === err.PERMISSION_DENIED) setLocationDenied(true)
+      reject(new Error(err.code === err.PERMISSION_DENIED ? 'Turn on location access for this site to record shots.'
+        : err.code === err.TIMEOUT ? 'No GPS fix yet. Step into the open and try again.'
+        : 'Couldn’t get your location. Try again.'))
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 })
+  }), [recordShotBlocker, directionLocked, lockedBearing, conditions.shotAzimuthDeg, conditions.lookAngleDeg, compass.heading,
+    compass.isTrueNorth, compass.accuracyDeg, targetRangeYd])
+
   return (
     <Ctx.Provider value={{
       position, declination, conditions, setConditions, conditionsEdited, setConditionsEdited, targetRangeYd, setTargetRangeYd,
-      directionLocked, setDirectionLocked, bdcMagnification, setBdcMagnification, compass,
+      directionLocked, setDirectionLocked: setLocked, bdcMagnification, setBdcMagnification, compass,
       weather, weatherError, loadingWeather, refreshWeather, applyWeather,
+      lockToCompass, setManualBearing, locationDenied, recordShotBlocker, captureShot,
     }}>
       {children}
     </Ctx.Provider>
