@@ -1,7 +1,7 @@
 import Foundation
 
 /// A latitude/longitude pair in degrees (WGS84).
-nonisolated struct GeoPoint: Equatable, Sendable {
+nonisolated struct GeoPoint: Codable, Equatable, Sendable {
     var latitude: Double
     var longitude: Double
 }

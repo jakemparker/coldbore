@@ -41,7 +41,11 @@ struct DirectionView: View {
         .digitalCrownRotation($crownBearing, from: 0, through: 359, by: 1, sensitivity: .medium,
                                isContinuous: true, isHapticFeedbackEnabled: true)
         .onChange(of: crownBearing) { _, v in
-            if manual { session.conditions.shotAzimuthDeg = v.normalizedDegrees }
+            let delta = (v - session.conditions.shotAzimuthDeg).normalizedDegrees
+            // onAppear seeds the Crown with the rounded bearing; only a real turn counts as a manual bearing.
+            guard manual, min(delta, 360 - delta) > 0.5 else { return }
+            session.conditions.shotAzimuthDeg = v.normalizedDegrees
+            session.manualBearingSet = true
         }
         .onAppear { crownBearing = c.shotAzimuthDeg.rounded() }
     }

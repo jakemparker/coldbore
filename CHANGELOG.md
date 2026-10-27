@@ -5,6 +5,11 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+### Added
+- **Record shot on the watch** (Watch, iPhone): a Record shot button on the Dope page saves the shot from your wrist
+  using the watch's GPS, the bearing locked on the compass page, the dialed range and look angle, and the active
+  profile. A haptic and "Shot saved · 400 yd at 342°" confirm it; with no GPS fix or no bearing it says why instead.
+  Shots are queued to the iPhone (delivered when it's back in range) and appear on the Map tab and in hunt history.
 
 ## [1.7.0] — 2026-10-27
 ### Added
