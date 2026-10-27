@@ -11,7 +11,7 @@ struct BallisticsCalculatorApp: App {
     }
 
     let container: ModelContainer = {
-        let schema = Schema([Rifle.self, Scope.self, Cartridge.self, ShootingProfile.self])
+        let schema = Schema([Rifle.self, Scope.self, Cartridge.self, ShootingProfile.self, Hunt.self, RecordedShot.self])
         do {
             return try ModelContainer(for: schema)
         } catch {
@@ -39,12 +39,16 @@ struct BallisticsCalculatorApp: App {
 }
 
 struct RootView: View {
+    @Environment(SessionModel.self) private var session
+
     var body: some View {
-        TabView {
-            Tab("Shoot", systemImage: "scope") { SessionView() }
-            Tab("Profiles", systemImage: "rectangle.stack") { ProfilesView() }
-            Tab("Equipment", systemImage: "wrench.and.screwdriver") { EquipmentView() }
-            Tab("Settings", systemImage: "gearshape") { SettingsView() }
+        @Bindable var session = session
+        TabView(selection: $session.selectedTab) {
+            Tab("Shoot", systemImage: "scope", value: .shoot) { SessionView() }
+            Tab("Map", systemImage: "map", value: .map) { ShotMapView() }
+            Tab("Profiles", systemImage: "rectangle.stack", value: .profiles) { ProfilesView() }
+            Tab("Equipment", systemImage: "wrench.and.screwdriver", value: .equipment) { EquipmentView() }
+            Tab("Settings", systemImage: "gearshape", value: AppTab.settings) { SettingsView() }
         }
         .tint(Brand.accent)
     }

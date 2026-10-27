@@ -16,6 +16,14 @@ final class SessionModel {
     var directionLocked = false
     /// Scope power for BDC holds; nil = the reticle's calibrated power.
     var bdcMagnification: Double?
+    /// Whether `conditions.shotAzimuthDeg` is a true bearing (false = magnetic only).
+    var shotBearingIsTrue = true
+    /// Compass accuracy (degrees) behind the current bearing; nil when typed in.
+    var shotHeadingAccuracyDeg: Double?
+    /// Tab shown in the root TabView, so a saved shot can jump to the map.
+    var selectedTab: AppTab = .shoot
+    /// Shot the map should center on next time it appears.
+    var focusedShotID: UUID?
 
     let location = LocationService()
 
@@ -27,6 +35,16 @@ final class SessionModel {
     func lockShotDirection() {
         guard let heading = location.heading else { return }
         conditions.shotAzimuthDeg = heading
+        shotBearingIsTrue = location.isTrueNorth
+        shotHeadingAccuracyDeg = location.headingAccuracy
+        directionLocked = true
+    }
+
+    /// A typed bearing from the manual entry sheet (always true north).
+    func setManualBearing(_ degrees: Double) {
+        conditions.shotAzimuthDeg = degrees.normalizedDegrees
+        shotBearingIsTrue = true
+        shotHeadingAccuracyDeg = nil
         directionLocked = true
     }
 
@@ -34,6 +52,31 @@ final class SessionModel {
     func trackHeadingIfUnlocked() {
         guard !directionLocked, let heading = location.heading else { return }
         conditions.shotAzimuthDeg = heading
+        shotBearingIsTrue = location.isTrueNorth
+        shotHeadingAccuracyDeg = location.headingAccuracy
+    }
+
+    /// Why a shot can't be recorded right now, or nil when it can.
+    var recordShotBlocker: String? {
+        if location.isDenied { return "Turn on location access to record shots." }
+        if location.location == nil { return "Waiting for a GPS fix…" }
+        if !directionLocked && location.heading == nil { return "Set a shot direction first." }
+        return nil
+    }
+
+    /// Captures the shooter's position, bearing, and range for a new shot pin.
+    func shotDraft(profileName: String) -> ShotDraft? {
+        guard recordShotBlocker == nil, let loc = location.location else { return nil }
+        return ShotDraft(
+            shooter: GeoPoint(latitude: loc.coordinate.latitude, longitude: loc.coordinate.longitude),
+            gpsAccuracyM: max(loc.horizontalAccuracy, 0),
+            rangeYd: targetRangeYd,
+            lookAngleDeg: conditions.lookAngleDeg,
+            bearingDeg: conditions.shotAzimuthDeg,
+            bearingIsTrue: shotBearingIsTrue,
+            headingAccuracyDeg: shotHeadingAccuracyDeg,
+            profileName: profileName
+        )
     }
 
     func refreshWeather() async {
@@ -87,6 +130,10 @@ enum MaxRange {
     static func clamped(_ yards: Double) -> Double {
         yards.isFinite ? min(max(yards, 300), 2500) : 1500
     }
+}
+
+enum AppTab: Hashable {
+    case shoot, map, profiles, equipment, settings
 }
 
 enum RangeUnit: String, CaseIterable, Identifiable {

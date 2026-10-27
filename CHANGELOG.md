@@ -6,6 +6,14 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-10-27
+### Added
+- **Shot log** (iPhone): Record shot on the Shoot screen saves your GPS position, bearing and range and drops a pin
+  where the animal stood (ground distance, so steep shots land correctly), with a search circle sized from GPS and
+  compass accuracy. New Map tab shows each hunt's shots on satellite imagery with a walk-to card (live distance and
+  an arrow to the pin), walking directions, result (hit, miss, recovered) and notes. Shots group into hunts
+  automatically; hunts can be renamed or deleted.
+
 ## [1.6.0] — 2026-10-19
 ### Changed
 - **Redesign** (iPhone, Web; Watch accent): technical-outfitter style. Heavy Roboto Condensed headings, numbers and
@@ -64,6 +72,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - iPhone app: rifle/scope/cartridge profiles, point-mass G1/G7 solver, live weather, compass shot direction,
   Vortex Dead-Hold BDC holds, range card, app icon.
 
+[1.7.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.3.0...v1.4.0
