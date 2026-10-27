@@ -243,8 +243,7 @@ struct ManualDirectionSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Set") {
-                        session.conditions.shotAzimuthDeg = bearing.normalizedDegrees
-                        session.directionLocked = true
+                        session.setManualBearing(bearing)
                         dismiss()
                     }
                 }

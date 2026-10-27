@@ -25,6 +25,7 @@ struct SessionView: View {
                         RangeSelector()
                     }
                     CompassCard(showManualEntry: $showManualDirection)
+                    RecordShotCard(profileName: activeProfile?.displayName ?? "")
                     ConditionsCard(showEditor: $showConditions)
                 }
                 .padding()
