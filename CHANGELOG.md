@@ -6,6 +6,13 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-10-27
+### Added
+- **Record shot on the watch** (Watch, iPhone): a Record shot button on the Dope page saves the shot from your wrist
+  using the watch's GPS, the bearing locked on the compass page, the dialed range and look angle, and the active
+  profile. A haptic and "Shot saved · 400 yd at 342°" confirm it; with no GPS fix or no bearing it says why instead.
+  Shots are queued to the iPhone (delivered when it's back in range) and appear on the Map tab and in hunt history.
+
 ## [1.7.0] — 2026-10-27
 ### Added
 - **Shot log** (iPhone): Record shot on the Shoot screen saves your GPS position, bearing and range and drops a pin
@@ -72,6 +79,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - iPhone app: rifle/scope/cartridge profiles, point-mass G1/G7 solver, live weather, compass shot direction,
   Vortex Dead-Hold BDC holds, range card, app icon.
 
+[1.8.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.4.0...v1.5.0

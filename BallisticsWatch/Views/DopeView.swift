@@ -11,6 +11,8 @@ struct DopeView: View {
     @State private var accel = CrownAccelerator(value: 300)
     @State private var lastTick = 0.0
     @State private var showKeypad = false
+    @State private var recording = false
+    @State private var shotMessage: ShotMessage?
 
     var body: some View {
         let unit = store.rangeUnit
@@ -48,6 +50,8 @@ struct DopeView: View {
             } else {
                 Text("Beyond computed range").font(.footnote).foregroundStyle(.secondary)
             }
+
+            RecordShotRow(recording: recording, message: shotMessage, record: recordShot)
         }
         .padding(.horizontal, 4)
         .focusable()
@@ -68,6 +72,87 @@ struct DopeView: View {
                 accel.reset(to: value)
                 session.targetRangeYd = unit.toYards(value)
             }
+        }
+    }
+}
+
+extension DopeView {
+    /// Pins the shot on the iPhone map: GPS here, the locked bearing, the dialed range.
+    private func recordShot() {
+        guard !recording else { return }
+        recording = true
+        shotMessage = nil
+        Task {
+            let result = await session.captureShot(profileName: profile.name)
+            recording = false
+            switch result {
+            case .success(let draft):
+                store.send(WatchShot(takenAt: .now, draft: draft))
+                WKInterfaceDevice.current().play(.success)
+                let unit = store.rangeUnit
+                let range = Int(unit.display(draft.rangeYd).rounded())
+                let bearing = Int(draft.bearingDeg.rounded()) % 360
+                show(ShotMessage(text: "Shot saved · \(range) \(unit.abbreviation) at \(bearing)°", saved: true))
+            case .failure(let error):
+                WKInterfaceDevice.current().play(.failure)
+                show(ShotMessage(text: error.message, saved: false))
+            }
+        }
+    }
+
+    private func show(_ message: ShotMessage) {
+        shotMessage = message
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            if shotMessage == message { shotMessage = nil }
+        }
+    }
+}
+
+private struct ShotMessage: Equatable {
+    let id = UUID()
+    let text: String
+    let saved: Bool
+}
+
+/// Record shot button; after a tap it briefly shows what happened in its place.
+private struct RecordShotRow: View {
+    let recording: Bool
+    let message: ShotMessage?
+    let record: () -> Void
+
+    var body: some View {
+        if let message {
+            HStack(spacing: 4) {
+                Image(systemName: message.saved ? "mappin.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(message.saved ? .orange : .yellow)
+                Text(message.text)
+                    .font(.system(size: 12, weight: .semibold))
+                    .lineLimit(2).minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 28)
+            .accessibilityElement(children: .combine)
+        } else {
+            Button(action: record) {
+                HStack(spacing: 4) {
+                    if recording {
+                        ProgressView().frame(width: 14, height: 14)
+                        Text("Getting GPS…")
+                    } else {
+                        Image(systemName: "mappin.and.ellipse")
+                        Text("Record shot")
+                    }
+                }
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity, minHeight: 28)
+                .background(.orange, in: Capsule())
+                .contentShape(Capsule())
+            }
+            // Plain style: the default prominent button is too tall to fit the Dope page on 41mm.
+            .buttonStyle(.plain)
+            .disabled(recording)
         }
     }
 }

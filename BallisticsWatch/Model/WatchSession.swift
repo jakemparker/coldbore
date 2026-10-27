@@ -10,7 +10,14 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
         didSet { UserDefaults.standard.set(targetRangeYd, forKey: "watchTargetRange") }
     }
     var directionLocked = false
+    /// True once the Crown has set the bearing by hand (no compass, or locked and adjusted).
+    var manualBearingSet = false
     private(set) var heading: Double?
+    private(set) var headingIsTrue = true
+    private(set) var headingAccuracyDeg: Double?
+    /// Compass state captured when the direction was locked.
+    private(set) var lockedBearingIsTrue = true
+    private(set) var lockedHeadingAccuracyDeg: Double?
     private(set) var location: CLLocation?
     private(set) var weather: WeatherSnapshot?
     private(set) var weatherError: String?
@@ -40,12 +47,62 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
 
     func lockDirection() {
         if let heading { conditions.shotAzimuthDeg = heading }
+        lockedBearingIsTrue = headingIsTrue
+        lockedHeadingAccuracyDeg = headingAccuracyDeg
+        manualBearingSet = false
         directionLocked = true
     }
 
     func unlockDirection() {
         directionLocked = false
+        manualBearingSet = false
         if let heading { conditions.shotAzimuthDeg = heading }
+    }
+
+    /// Why a shot can't be recorded right now, or nil when it can.
+    var recordShotBlocker: String? {
+        if authorization == .denied || authorization == .restricted { return "Location is off" }
+        if !directionLocked && !manualBearingSet {
+            return headingAvailable && heading != nil ? "Lock the bearing on the compass page first"
+                                                      : "Set the bearing on the compass page first"
+        }
+        return nil
+    }
+
+    /// Captures the shot for the iPhone's log, or returns why it couldn't.
+    func captureShot(profileName: String) async -> Result<ShotDraft, ShotCaptureError> {
+        if let blocker = recordShotBlocker { return .failure(ShotCaptureError(message: blocker)) }
+        guard let loc = await currentFix() else { return .failure(ShotCaptureError(message: "No GPS fix yet")) }
+        let typed = manualBearingSet
+        return .success(ShotDraft(
+            shooter: GeoPoint(latitude: loc.coordinate.latitude, longitude: loc.coordinate.longitude),
+            gpsAccuracyM: max(loc.horizontalAccuracy, 0),
+            rangeYd: targetRangeYd,
+            lookAngleDeg: conditions.lookAngleDeg,
+            bearingDeg: conditions.shotAzimuthDeg.normalizedDegrees,
+            bearingIsTrue: typed ? true : lockedBearingIsTrue,
+            headingAccuracyDeg: typed ? nil : lockedHeadingAccuracyDeg,
+            profileName: profileName
+        ))
+    }
+
+    /// A recent, reasonably tight fix. The weather fix is coarse and may be old,
+    /// so ask for a precise one and wait a few seconds for it.
+    private func currentFix() async -> CLLocation? {
+        func good(_ loc: CLLocation?, maxAge: TimeInterval, maxError: Double) -> Bool {
+            guard let loc, loc.horizontalAccuracy >= 0 else { return false }
+            return -loc.timestamp.timeIntervalSinceNow <= maxAge && loc.horizontalAccuracy <= maxError
+        }
+        if good(location, maxAge: 60, maxError: 30) { return location }
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        defer { manager.desiredAccuracy = kCLLocationAccuracyHundredMeters }
+        manager.requestLocation()
+        for _ in 0..<20 {
+            try? await Task.sleep(for: .milliseconds(500))
+            if good(location, maxAge: 15, maxError: 30) { break }
+        }
+        // Settle for whatever came back, as long as it's from this spot and time.
+        return good(location, maxAge: 5 * 60, maxError: 200) ? location : nil
     }
 
     func refreshWeather() async {
@@ -91,10 +148,13 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
         let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
-        let valid = newHeading.headingAccuracy >= 0
+        let isTrue = newHeading.trueHeading >= 0
+        let accuracy = newHeading.headingAccuracy
         Task { @MainActor in
-            guard valid else { return }
+            guard accuracy >= 0 else { return }
             heading = value
+            headingIsTrue = isTrue
+            headingAccuracyDeg = accuracy
             if !directionLocked { conditions.shotAzimuthDeg = value }
         }
     }
@@ -104,4 +164,8 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
             if location == nil { weatherError = "No GPS fix" }
         }
     }
+}
+
+struct ShotCaptureError: Error {
+    let message: String
 }

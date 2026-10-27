@@ -10,6 +10,9 @@ final class WatchStore: NSObject, WCSessionDelegate {
         didSet { UserDefaults.standard.set(selectedProfileID?.uuidString, forKey: Self.selectedKey) }
     }
 
+    /// Shots recorded before the session finished activating.
+    private var unsentShots: [WatchShot] = []
+
     private static let payloadKey = "watchPayload"
     private static let selectedKey = "watchSelectedProfile"
 
@@ -38,6 +41,24 @@ final class WatchStore: NSObject, WCSessionDelegate {
         WCSession.default.activate()
     }
 
+    /// Queues a shot for the iPhone. `transferUserInfo` holds it until the phone
+    /// is reachable, so this works with the phone left at the truck.
+    func send(_ shot: WatchShot) {
+        guard WCSession.isSupported() else { return }
+        guard WCSession.default.activationState == .activated else {
+            unsentShots.append(shot)
+            return
+        }
+        guard let info = try? shot.userInfo() else { return }
+        WCSession.default.transferUserInfo(info)
+    }
+
+    private func flushUnsentShots() {
+        let shots = unsentShots
+        unsentShots = []
+        shots.forEach(send)
+    }
+
     private func apply(_ new: WatchPayload?) {
         guard let new else { return }
         payload = new
@@ -50,7 +71,10 @@ final class WatchStore: NSObject, WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         let decoded = WatchPayload.decode(session.receivedApplicationContext)
-        Task { @MainActor in apply(decoded) }
+        Task { @MainActor in
+            apply(decoded)
+            if state == .activated { flushUnsentShots() }
+        }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {

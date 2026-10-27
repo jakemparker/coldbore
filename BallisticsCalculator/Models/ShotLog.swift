@@ -92,32 +92,7 @@ final class RecordedShot {
     var groundDistanceYd: Double { Geodesy.horizontalDistance(lineOfSight: rangeYd, lookAngleDeg: lookAngleDeg) }
 }
 
-/// Everything needed to place a pin, captured at the moment the shooter taps Record.
-struct ShotDraft {
-    var shooter: GeoPoint
-    var gpsAccuracyM: Double
-    var rangeYd: Double
-    var lookAngleDeg: Double
-    var bearingDeg: Double
-    var bearingIsTrue: Bool
-    var headingAccuracyDeg: Double?
-    var profileName: String
-
-    /// Typed-in bearings are assumed good to about 3°.
-    static let manualBearingAccuracyDeg = 3.0
-
-    var groundDistanceM: Double {
-        Geodesy.horizontalDistance(lineOfSight: rangeYd, lookAngleDeg: lookAngleDeg) * Geodesy.metersPerYard
-    }
-
-    var target: GeoPoint { Geodesy.destination(from: shooter, bearingDeg: bearingDeg, distanceM: groundDistanceM) }
-
-    var searchRadiusM: Double {
-        Geodesy.searchRadius(distanceM: groundDistanceM,
-                             headingAccuracyDeg: headingAccuracyDeg ?? Self.manualBearingAccuracyDeg,
-                             gpsAccuracyM: gpsAccuracyM)
-    }
-
+extension ShotDraft {
     func makeShot(outcome: ShotOutcome, notes: String, at date: Date = .now) -> RecordedShot {
         let shot = RecordedShot()
         shot.takenAt = date

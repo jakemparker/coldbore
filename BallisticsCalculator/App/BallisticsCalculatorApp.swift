@@ -24,7 +24,7 @@ struct BallisticsCalculatorApp: App {
             RootView()
                 .environment(session)
                 .background { WatchSyncBridge() }
-                .task { PhoneSync.shared.activate() }
+                .task { PhoneSync.shared.activate(container: container) }
                 .onAppear {
                     SampleData.seedIfNeeded(container.mainContext)
                     SampleData.seedPersonalSetupsIfNeeded(container.mainContext)

@@ -6,16 +6,20 @@ import os
 
 private let log = Logger(subsystem: "com.tamaracksoftware.ballistics", category: "WatchSync")
 
-/// Pushes profiles to the Apple Watch app. Uses application context, so the
-/// watch always gets the latest snapshot, even if it wasn't reachable when
-/// the change was made.
+/// Pushes profiles to the Apple Watch app and saves shots recorded on it.
+/// Profiles go by application context, so the watch always gets the latest
+/// snapshot even if it wasn't reachable when the change was made; shots come
+/// back by user info transfers, which queue until the phone is in range.
 @Observable
 final class PhoneSync: NSObject, WCSessionDelegate {
     static let shared = PhoneSync()
     private var lastSent: WatchPayload?
     private var pending: WatchPayload?
+    /// Where shots from the watch are saved; set before activation so queued transfers have a home.
+    private var container: ModelContainer?
 
-    func activate() {
+    func activate(container: ModelContainer) {
+        self.container = container
         guard WCSession.isSupported() else { return }
         WCSession.default.delegate = self
         WCSession.default.activate()
@@ -53,6 +57,35 @@ final class PhoneSync: NSObject, WCSessionDelegate {
         Task { @MainActor in
             if let next = pending ?? lastSent { lastSent = nil; send(next) }
         }
+    }
+
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
+        let shot = WatchShot.decode(userInfo)
+        Task { @MainActor in
+            guard let shot, let container else {
+                log.error("Dropped watch user info (decoded: \(shot != nil))")
+                return
+            }
+            Self.save(shot, in: container.mainContext)
+        }
+    }
+
+    /// Adds a watch shot to the shot log. Returns nil when it was already saved,
+    /// since a transfer can be delivered again after a relaunch.
+    @discardableResult
+    static func save(_ watchShot: WatchShot, in context: ModelContext) -> RecordedShot? {
+        let id = watchShot.id
+        let existing = (try? context.fetchCount(FetchDescriptor<RecordedShot>(predicate: #Predicate { $0.id == id }))) ?? 0
+        guard existing == 0 else { return nil }
+        let shot = ShotLog.record(watchShot.draft, outcome: .unsure, notes: "", in: context, at: watchShot.takenAt)
+        shot.id = id
+        do {
+            try context.save()
+            log.info("Saved shot from watch: \(Int(watchShot.draft.rangeYd)) yd at \(Int(watchShot.draft.bearingDeg))°")
+        } catch {
+            log.error("Saving watch shot failed: \(error.localizedDescription)")
+        }
+        return shot
     }
 
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
