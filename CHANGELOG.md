@@ -5,6 +5,8 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+
+## [1.8.1] — 2026-10-28
 ### Fixed
 - **Watch Dope page fits under the profile name again** (Watch): Record shot made the page taller, so the range
   readout overlapped the profile name. With a BDC reticle, Record shot is now a round pin button at the end of
@@ -83,6 +85,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - iPhone app: rifle/scope/cartridge profiles, point-mass G1/G7 solver, live weather, compass shot direction,
   Vortex Dead-Hold BDC holds, range card, app icon.
 
+[1.8.1]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.5.0...v1.6.0
