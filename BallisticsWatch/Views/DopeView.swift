@@ -145,7 +145,7 @@ private struct RecordShotRow: View {
                     }
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.black)
-                    .frame(width: 34, height: 28)
+                    .frame(width: 34, height: 34)
                     .background(.orange, in: Capsule())
                     .contentShape(Capsule())
                 }
@@ -215,16 +215,19 @@ private struct BDCLine: View {
                                    marks: reticle.elevationMarks, scale: 1, rangeYd: point.rangeYd)
         if let hold {
             let miss = abs(hold.missInches) < 0.5 ? "" : " \(hold.missInches > 0 ? "↑" : "↓")\(abs(hold.missInches).formatted(.number.precision(.fractionLength(1))))″"
+            // "hash" for "hashmark": the iPhone keeps the catalog's full name, the watch needs the room.
+            let mark = hold.markName.replacingOccurrences(of: "hashmark", with: "hash")
             HStack(spacing: 4) {
-                Image(systemName: "scope").font(.caption2).foregroundStyle(.tint)
-                Text(hold.beyondReticle ? "Past post — dial" : "\(hold.markName)\(miss)")
-                    .font(.system(size: 12, weight: .semibold))
+                Image(systemName: "scope").font(.caption).foregroundStyle(.tint)
+                Text(hold.beyondReticle ? "Past post — dial" : "\(mark)\(miss)")
+                    .font(.system(size: 14, weight: .semibold))
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
                 Text(reticle.firstFocalPlane ? "FFP" : "\(profile.bdcCalibratedPower.formatted())x")
-                    .font(.system(size: 10)).foregroundStyle(.secondary)
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 6).padding(.vertical, 3)
+            .padding(.horizontal, 6)
+            .frame(minHeight: 34)
             .background(.orange.opacity(0.15), in: Capsule())
         }
     }

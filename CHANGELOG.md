@@ -5,6 +5,9 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+### Changed
+- **Larger BDC hold on the watch** (Watch): the hold pill and the Record shot pin are taller, the hold text is
+  larger, and "hashmark" is shortened to "hash" on the watch so more of the hold fits.
 
 ## [1.8.1] — 2026-10-28
 ### Fixed
