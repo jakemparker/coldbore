@@ -6,6 +6,11 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 
 ## [Unreleased]
 
+## [1.8.2] — 2026-10-28
+### Changed
+- **Larger BDC hold on the watch** (Watch): the hold pill and the Record shot pin are taller, the hold text is
+  larger, and "hashmark" is shortened to "hash" on the watch so more of the hold fits.
+
 ## [1.8.1] — 2026-10-28
 ### Fixed
 - **Watch Dope page fits under the profile name again** (Watch): Record shot made the page taller, so the range
@@ -85,6 +90,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - iPhone app: rifle/scope/cartridge profiles, point-mass G1/G7 solver, live weather, compass shot direction,
   Vortex Dead-Hold BDC holds, range card, app icon.
 
+[1.8.2]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.6.0...v1.7.0
