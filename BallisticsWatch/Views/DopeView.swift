@@ -44,14 +44,12 @@ struct DopeView: View {
                 CorrectionRow(label: "Wind", value: abs(wind), digits: digits, unit: u.shortLabel,
                               direction: abs(wind) < 0.005 ? "" : (wind >= 0 ? "Right" : "Left"),
                               clicks: Int((abs(wind) / profile.clickStep).rounded()), big: false)
-                if profile.bdcReticle != .none {
-                    BDCLine(profile: profile, point: pt)
-                }
             } else {
                 Text("Beyond computed range").font(.footnote).foregroundStyle(.secondary)
             }
 
-            RecordShotRow(recording: recording, message: shotMessage, record: recordShot)
+            RecordShotRow(profile: profile, point: solution.points.first,
+                          recording: recording, message: shotMessage, record: recordShot)
         }
         .padding(.horizontal, 4)
         .focusable()
@@ -115,8 +113,12 @@ private struct ShotMessage: Equatable {
     let saved: Bool
 }
 
-/// Record shot button; after a tap it briefly shows what happened in its place.
+/// The BDC hold and Record shot share one row so the page fits under the title on 41mm;
+/// without a BDC line the button gets the row to itself. After a tap the row briefly
+/// shows what happened instead.
 private struct RecordShotRow: View {
+    let profile: ProfileSnapshot
+    let point: TrajectoryPoint?
     let recording: Bool
     let message: ShotMessage?
     let record: () -> Void
@@ -133,6 +135,24 @@ private struct RecordShotRow: View {
             }
             .frame(minHeight: 28)
             .accessibilityElement(children: .combine)
+        } else if let point, profile.bdcReticle != .none {
+            HStack(spacing: 4) {
+                BDCLine(profile: profile, point: point).frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: record) {
+                    Group {
+                        if recording { ProgressView().frame(width: 14, height: 14) }
+                        else { Image(systemName: "mappin.and.ellipse") }
+                    }
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.black)
+                    .frame(width: 34, height: 28)
+                    .background(.orange, in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(recording)
+                .accessibilityLabel(recording ? "Getting GPS" : "Record shot")
+            }
         } else {
             Button(action: record) {
                 HStack(spacing: 4) {
@@ -199,7 +219,7 @@ private struct BDCLine: View {
                 Image(systemName: "scope").font(.caption2).foregroundStyle(.tint)
                 Text(hold.beyondReticle ? "Past post — dial" : "\(hold.markName)\(miss)")
                     .font(.system(size: 12, weight: .semibold))
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .lineLimit(1).minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
                 Text(reticle.firstFocalPlane ? "FFP" : "\(profile.bdcCalibratedPower.formatted())x")
                     .font(.system(size: 10)).foregroundStyle(.secondary)
