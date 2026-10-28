@@ -5,6 +5,10 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+### Fixed
+- **Watch Dope page fits under the profile name again** (Watch): Record shot made the page taller, so the range
+  readout overlapped the profile name. With a BDC reticle, Record shot is now a round pin button at the end of
+  the BDC hold line; without one it keeps its full-width button.
 
 ## [1.8.0] — 2026-10-27
 ### Added
