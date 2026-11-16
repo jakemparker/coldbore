@@ -13,6 +13,7 @@ private let log = Logger(subsystem: "com.tamaracksoftware.ballistics", category:
 @Observable
 final class PhoneSync: NSObject, WCSessionDelegate {
     static let shared = PhoneSync()
+    private static let sentAtKey = "sentAt"
     private var lastSent: WatchPayload?
     private var pending: WatchPayload?
     /// Where shots from the watch are saved; set before activation so queued transfers have a home.
@@ -36,7 +37,12 @@ final class PhoneSync: NSObject, WCSessionDelegate {
             return
         }
         do {
-            try session.updateApplicationContext(payload.encoded())
+            // The system skips a context identical to the last one, so a freshly installed
+            // watch app (with no cached profiles) would never get them. The send time makes
+            // the first send of each launch differ; the watch ignores it.
+            var context = try payload.encoded()
+            context[Self.sentAtKey] = Date().timeIntervalSince1970
+            try session.updateApplicationContext(context)
             lastSent = payload
             pending = nil
             log.info("Sent \(payload.profiles.count) profiles to watch")

@@ -6,6 +6,12 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 
 ## [Unreleased]
 
+## [1.8.3] — 2026-11-16
+### Fixed
+- **Watch gets profiles after a reinstall** (iPhone, Watch): a freshly installed watch app showed "No profiles yet"
+  until a profile changed, because the system skips a phone update identical to the last one. Each update now
+  carries its send time, so opening the iPhone app always refills the watch.
+
 ## [1.8.2] — 2026-10-28
 ### Changed
 - **Larger BDC hold on the watch** (Watch): the hold pill and the Record shot pin are taller, the hold text is
@@ -90,6 +96,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - iPhone app: rifle/scope/cartridge profiles, point-mass G1/G7 solver, live weather, compass shot direction,
   Vortex Dead-Hold BDC holds, range card, app icon.
 
+[1.8.3]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.7.0...v1.8.0
