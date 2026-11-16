@@ -5,6 +5,10 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+### Fixed
+- **Watch gets profiles after a reinstall** (iPhone, Watch): a freshly installed watch app showed "No profiles yet"
+  until a profile changed, because the system skips a phone update identical to the last one. Each update now
+  carries its send time, so opening the iPhone app always refills the watch.
 
 ## [1.8.2] — 2026-10-28
 ### Changed
