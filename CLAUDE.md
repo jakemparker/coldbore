@@ -14,8 +14,11 @@ One product, three apps, one version number:
 ## Rules
 - The solver (`Shared/Ballistics/`, used by the iPhone and Watch apps) and its TypeScript port in
   `web/src/ballistics/` are line-for-line twins. Any solver change is made in both, and both test suites must pass.
-  `web/src/ballistics/reference.json` holds trajectories from the Swift solver; regenerate it when Swift output
-  intentionally changes. There's no CI yet, so run both suites yourself.
+  `fixtures/solver-reference.json` holds trajectories from the Swift solver and is checked by both suites; when
+  output changes on purpose, regenerate it (see `fixtures/README.md`) and say in the PR how much the numbers moved.
+  GitHub Actions runs both suites on PRs (`.github/workflows/`); still run them locally before opening a PR.
+- Accuracy fixtures (expected values from published sources) must cite their source for every case. Never invent
+  reference numbers.
 - See the Architecture section of `README.md` for targets, the `Shared/` folder and data sources.
 - The equipment library `web/src/data/library.json` is exported from the iOS catalog; change the catalog, then
   re-export. Don't hand-edit the JSON.

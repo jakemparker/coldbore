@@ -5,6 +5,11 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+### Added
+- **Phone and web solvers are checked against the same numbers** (tests and CI only): the reference
+  trajectories moved to `fixtures/solver-reference.json`, a new Swift test checks the iPhone/Watch solver against
+  them as the web tests already did, and GitHub Actions runs both test suites on pull requests. No change to
+  any results.
 ### Changed
 - **Docs match the code** (docs only): README and CLAUDE.md point to the solver's real location
   (`Shared/Ballistics/`), describe the iOS tests accurately, and the README gains an Architecture section
