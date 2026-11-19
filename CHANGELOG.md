@@ -10,6 +10,10 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
   trajectories moved to `fixtures/solver-reference.json`, a new Swift test checks the iPhone/Watch solver against
   them as the web tests already did, and GitHub Actions runs both test suites on pull requests. No change to
   any results.
+- **Solver checked against outside references** (tests only): a new `fixtures/solver-accuracy.json` holds
+  expected trajectories from py-ballisticcalc (G1, G7 and thin-air cases to 1000 yd) and Hornady's published
+  table for its 6.5 Creedmoor 140 gr ELD Match. Both the iPhone and web solvers match them within the stated
+  tolerances. No change to any results.
 ### Changed
 - **Docs match the code** (docs only): README and CLAUDE.md point to the solver's real location
   (`Shared/Ballistics/`), describe the iOS tests accurately, and the README gains an Architecture section
