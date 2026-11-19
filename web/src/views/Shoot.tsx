@@ -9,8 +9,9 @@ import { clockPosition, compassPoint, norm, solveProfile, useSession, windRelati
 import { Icons } from '../icons'
 import { Card, fmt, Icon, NumberInput, NumField, Segmented, Sheet, Stat } from '../ui'
 import { RangeCard } from './RangeCard'
+import { RecordShotCard } from './RecordShot'
 
-export function Shoot() {
+export function Shoot({ onOpenLog }: { onOpenLog: () => void }) {
   const { data, update } = useStore()
   const [showRangeCard, setShowRangeCard] = useState(false)
   const profile = data.profiles.find((p) => p.id === data.activeProfileId) ?? data.profiles[0]
@@ -63,6 +64,7 @@ export function Shoot() {
       {complete && <Solution />}
       {complete && <RangeSelector />}
       <CompassCard />
+      {complete && <RecordShotCard profileName={profileName(data, profile!)} onOpenLog={onOpenLog} />}
       <ConditionsCard />
 
       {showRangeCard && profile && <RangeCard profile={profile} onClose={() => setShowRangeCard(false)} />}
@@ -365,7 +367,7 @@ function CompassCard() {
           <button className="btn primary grow" onClick={s.compass.requestPermission}>Enable compass</button>
         )}
         {live && (
-          <button className="btn primary grow" onClick={() => s.setDirectionLocked(!s.directionLocked)}>
+          <button className="btn primary grow" onClick={() => (s.directionLocked ? s.setDirectionLocked(false) : s.lockToCompass())}>
             {s.directionLocked ? 'Unlock' : 'Lock to compass'}
           </button>
         )}
@@ -389,7 +391,7 @@ function BearingSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Shot Direction" onClose={onClose} right={
       <button className="btn plain" style={{ fontWeight: 700 }} onClick={() => {
-        s.setConditions({ ...s.conditions, shotAzimuthDeg: norm(bearing) }); s.setDirectionLocked(true); onClose()
+        s.setManualBearing(bearing); onClose()
       }}>Set</button>}>
       <div style={{ display: 'flex', justifyContent: 'center', padding: 12 }}>
         <Rose azimuth={bearing} windRel={norm(s.conditions.windFromDeg - bearing)} windSpeed={s.conditions.windSpeedMph} />

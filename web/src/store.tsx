@@ -3,6 +3,7 @@ import type { AngularUnit, DragModel } from './ballistics/solver'
 import type { BDCReticle } from './ballistics/bdc'
 import { cartridges, rifles, scopes, type CartridgePreset, type RiflePreset, type ScopePreset } from './data/library'
 import { parseMagnification, reticle } from './ballistics/bdc'
+import type { Hunt, RecordedShot } from './shotlog'
 
 export interface Rifle {
   id: string; name: string; manufacturer: string; model: string; caliber: string
@@ -35,6 +36,8 @@ export interface Settings {
 export interface Data {
   rifles: Rifle[]; scopes: Scope[]; cartridges: Cartridge[]; profiles: Profile[]
   activeProfileId: string | null; settings: Settings
+  /** Shot log, newest last. Missing in data saved before 1.9. */
+  hunts: Hunt[]; shots: RecordedShot[]
 }
 
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2))
@@ -71,6 +74,7 @@ function seed(): Data {
   return {
     rifles: [r], scopes: [s], cartridges: [c], profiles: [p], activeProfileId: p.id,
     settings: { rangeUnit: 'yards', maxRangeYd: 1000, declinationDeg: 0, autoDeclination: true },
+    hunts: [], shots: [],
   }
 }
 
@@ -82,6 +86,8 @@ function load(): Data {
     if (raw) {
       const d = JSON.parse(raw) as Data
       d.settings = { ...seed().settings, ...d.settings, maxRangeYd: clampMaxRange(d.settings?.maxRangeYd) }
+      d.hunts ??= []
+      d.shots ??= []
       return d
     }
   } catch { /* storage unavailable or corrupt — start fresh */ }

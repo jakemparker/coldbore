@@ -6,10 +6,13 @@ import { Shoot } from './views/Shoot'
 import { Profiles } from './views/Profiles'
 import { Equipment } from './views/Equipment'
 import { Settings } from './views/Settings'
+import { ShotLog } from './views/ShotLog'
+import { PinIcon } from './views/RecordShot'
 
-type Tab = 'shoot' | 'profiles' | 'equipment' | 'settings'
+type Tab = 'shoot' | 'shots' | 'profiles' | 'equipment' | 'settings'
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
   { id: 'shoot', label: 'Shoot', icon: Icon.scope },
+  { id: 'shots', label: 'Shots', icon: PinIcon },
   { id: 'profiles', label: 'Profiles', icon: Icon.stack },
   { id: 'equipment', label: 'Equipment', icon: Icon.tools },
   { id: 'settings', label: 'Settings', icon: Icon.gear },
@@ -24,7 +27,8 @@ function Shell() {
   return (
     <SessionProvider settings={data.settings}>
       <main className="app">
-        {tab === 'shoot' && <Shoot />}
+        {tab === 'shoot' && <Shoot onOpenLog={() => setTab('shots')} />}
+        {tab === 'shots' && <ShotLog />}
         {tab === 'profiles' && <Profiles />}
         {tab === 'equipment' && <Equipment />}
         {tab === 'settings' && <Settings />}

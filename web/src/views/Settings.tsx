@@ -48,7 +48,7 @@ function BackupSection() {
 
   const apply = (mode: 'add' | 'replace') => {
     if (!pending) return
-    if (mode === 'replace' && !confirm('Replace all profiles and equipment on this device with the backup?')) return
+    if (mode === 'replace' && !confirm('Replace all profiles, equipment and recorded shots on this device with the backup?')) return
     update((d) => (mode === 'replace' ? pending : mergeData(d, pending)))
     flash(mode === 'replace' ? 'Backup restored' : `Added ${summarize(pending)}`)
     setPending(null)
@@ -65,7 +65,7 @@ function BackupSection() {
         </div>
       </div>
       <div className="list-foot">
-        Your profiles are saved only on this device. Export a backup file and keep it in Files, iCloud Drive, Google Drive, or text it to yourself.
+        Your profiles and recorded shots are saved only on this device. Export a backup file and keep it in Files, iCloud Drive, Google Drive, or text it to yourself.
         Importing can restore everything or add a friend's profiles to yours.
       </div>
       <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={(e) => chooseFile(e.target.files?.[0])} />
