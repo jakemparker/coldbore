@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { solve, type ShotParameters } from './solver'
-import reference from './reference.json'
+import reference from '../../../fixtures/solver-reference.json'
 
-// Every case was produced by the iOS Swift solver; the web port must match.
+// Shared with the Swift tests (BallisticsCalculatorTests/SharedFixtureTests.swift). Every case was
+// produced by the Swift solver; the web port must match. See fixtures/README.md to regenerate.
 describe('matches iOS solver', () => {
   for (const c of reference as any[]) {
     it(c.name, () => {

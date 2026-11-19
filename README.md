@@ -54,9 +54,9 @@ The app icon is drawn in code by `design/AppIcon.swift`. To redraw it, run `swif
 - **Incline:** entered by hand. The motion sensors and barometer aren't used yet.
 
 **Web port (`web/`)**
-- `web/src/ballistics/solver.ts` mirrors the Swift solver line for line. `solver.test.ts` checks it against `reference.json`, trajectories produced by the Swift solver. No Swift test reads that file yet, so a Swift-only change isn't caught automatically.
+- `web/src/ballistics/solver.ts` mirrors the Swift solver line for line. Both `solver.test.ts` and the Swift `SharedFixtureTests` check against `fixtures/solver-reference.json`, trajectories produced by the Swift solver. A solver change in one language without the other fails a test. See `fixtures/README.md`.
 - `web/src/ballistics/wmm.ts` contains the World Magnetic Model (WMM-2025, valid to 2030), with NOAA test values in `wmm.test.ts`. The web app uses it to convert magnetic headings to true. The iOS app doesn't have this yet.
-- There's no CI. Vercel builds the web app on each push but doesn't run tests, so run `npm test` and the Xcode tests before opening a PR.
+- **CI (GitHub Actions):** `web.yml` runs the web tests and build when `web/` or `fixtures/` change. `ios.yml` runs the Xcode tests on a macOS runner, only when Swift code, the Xcode project or `fixtures/` change, because macOS minutes cost more. Vercel still builds the preview separately.
 
 ## Development workflow
 
