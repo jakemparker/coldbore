@@ -23,7 +23,7 @@ Point-mass 3-DOF trajectory with RK4 integration against the standard G1/G7 drag
 - Coriolis/Eötvös, from latitude and shot azimuth
 - Miller stability factor
 
-Source files: `BallisticsCalculator/Ballistics/`. Tests in `BallisticsCalculatorTests/` check results against published ballistics data.
+Source files: `Shared/Ballistics/` (used by both the iPhone and Watch apps). Tests in `BallisticsCalculatorTests/` check the solver's behavior (zero, wind direction, thinner air, spin drift, Coriolis) and compare results with approximate published values using wide ranges, for example 30.0–32.5 MOA of drop at 1000 yd for a 6.5 Creedmoor 140 gr load. They aren't yet checked against a cited reference table.
 
 The app icon is drawn in code by `design/AppIcon.swift`. To redraw it, run `swift design/AppIcon.swift BallisticsCalculator/Assets.xcassets/AppIcon.appiconset/AppIcon.png`.
 
@@ -34,6 +34,29 @@ The app icon is drawn in code by `design/AppIcon.swift`. To redraw it, run `swif
 - The equipment library (`web/src/data/library.json`) is exported from the iOS catalog, so both apps offer the same presets.
 - Data is saved on each device in the browser, not synced.
 - To run locally: `cd web && npm install && npm run dev`. To deploy: `npx vercel deploy --prod` from `web/`.
+
+## Architecture
+
+**Xcode targets** (`BallisticsCalculator.xcodeproj`)
+- `BallisticsCalculator`: the iPhone app (`BallisticsCalculator/`). Equipment, profiles and the shot log are stored with SwiftData.
+- `BallisticsWatch`: the Apple Watch app (`BallisticsWatch/`). It gets profiles from the iPhone and keeps them so it works offline. It fetches its own weather and keeps its own conditions.
+- `BallisticsCalculatorTests`: unit tests for the solver, BDC holds, geodesy, the shot log and Watch shots.
+
+**`Shared/`** (compiled into both the iPhone and Watch apps)
+- `Ballistics/`: the solver (`BallisticSolver.swift`), drag tables (`DragTables.swift`), air density (`Atmosphere.swift`) and BDC reticles (`BDCReticle*.swift`).
+- `Models/`: shooting conditions, geodesy, shot drafts, the shared version number and the Digital Crown accelerator.
+- `Services/WeatherService.swift`: the Open-Meteo client.
+- `Sync/ProfileSnapshot.swift`: what the iPhone sends to the Watch over WatchConnectivity. On the iPhone, `PhoneSync.swift` sends it; on the Watch, `WatchStore.swift` receives it.
+
+**Data sources**
+- **Weather (Open-Meteo, no API key):** temperature, humidity, wind and station (surface) pressure for the current location. Pressure is for the weather model's grid point, not your exact elevation. Weather isn't cached, so offline you enter values by hand.
+- **Location and compass (Core Location):** GPS position for weather, Coriolis and shot pins. Heading uses true north when iOS provides it and otherwise falls back to magnetic, which the record-shot and map screens flag.
+- **Incline:** entered by hand. The motion sensors and barometer aren't used yet.
+
+**Web port (`web/`)**
+- `web/src/ballistics/solver.ts` mirrors the Swift solver line for line. `solver.test.ts` checks it against `reference.json`, trajectories produced by the Swift solver. No Swift test reads that file yet, so a Swift-only change isn't caught automatically.
+- `web/src/ballistics/wmm.ts` contains the World Magnetic Model (WMM-2025, valid to 2030), with NOAA test values in `wmm.test.ts`. The web app uses it to convert magnetic headings to true. The iOS app doesn't have this yet.
+- There's no CI. Vercel builds the web app on each push but doesn't run tests, so run `npm test` and the Xcode tests before opening a PR.
 
 ## Development workflow
 

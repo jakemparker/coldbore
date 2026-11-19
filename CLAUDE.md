@@ -6,13 +6,17 @@ One product, three apps, one version number:
 - Web (React + Vite + TS, PWA): `web/`, deployed to elite-ballistics.vercel.app on merge to `main`
 
 ## Commands
-- iOS: build/run in the simulator; tests in `BallisticsCalculatorTests/` check against published ballistics data.
+- iOS: build/run in the simulator; tests in `BallisticsCalculatorTests/` check solver behavior and approximate
+  published values with wide ranges (not yet a cited reference table).
 - Web: `cd web && npm run dev`; `npm test` (vitest) checks the TS solver against reference trajectories from the
   Swift solver; `npm run build` must pass before a PR.
 
 ## Rules
-- The solver (`BallisticsCalculator/Ballistics/`) and its TypeScript port in `web/` are line-for-line twins.
-  Any solver change is made in both, and both test suites must pass.
+- The solver (`Shared/Ballistics/`, used by the iPhone and Watch apps) and its TypeScript port in
+  `web/src/ballistics/` are line-for-line twins. Any solver change is made in both, and both test suites must pass.
+  `web/src/ballistics/reference.json` holds trajectories from the Swift solver; regenerate it when Swift output
+  intentionally changes. There's no CI yet, so run both suites yourself.
+- See the Architecture section of `README.md` for targets, the `Shared/` folder and data sources.
 - The equipment library `web/src/data/library.json` is exported from the iOS catalog; change the catalog, then
   re-export. Don't hand-edit the JSON.
 - Don't commit build output (`build/`, `build-lab/` output).
