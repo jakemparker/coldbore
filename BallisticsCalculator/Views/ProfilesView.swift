@@ -20,6 +20,11 @@ struct ProfilesView: View {
                                     .font(.caption).foregroundStyle(.secondary)
                                 Text("Zero \(profile.zeroRangeYd.fmt(0)) yd")
                                     .font(.caption2).foregroundStyle(.secondary)
+                                // Only complete profiles are sent to the watch (see `watchSnapshot`).
+                                if !profile.isComplete {
+                                    Label("Not on Apple Watch — needs a rifle, scope and cartridge", systemImage: "applewatch.slash")
+                                        .font(.caption2).foregroundStyle(.orange)
+                                }
                             }
                             Spacer()
                             if profile.id.uuidString == activeProfileID {
