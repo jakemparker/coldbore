@@ -9,6 +9,10 @@ struct DirectionView: View {
         let c = session.conditions
         let rel = c.windFromRelativeDeg
         let manual = session.directionLocked || !session.headingAvailable || session.heading == nil
+        // A Crown-set bearing is taken as true; otherwise use what the compass gave.
+        let fromCompass = !session.manualBearingSet && (session.directionLocked || session.heading != nil)
+        let isTrue = !fromCompass || (session.directionLocked ? session.lockedBearingIsTrue : session.headingIsTrue)
+        let accuracy = fromCompass ? (session.directionLocked ? session.lockedHeadingAccuracyDeg : session.headingAccuracyDeg) : nil
 
         VStack(spacing: 4) {
             HStack(spacing: 8) {
@@ -17,7 +21,9 @@ struct DirectionView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(Int(c.shotAzimuthDeg.rounded()) % 360)°")
                         .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
-                    Text(c.shotAzimuthDeg.compassPoint).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("\(c.shotAzimuthDeg.compassPoint) · \(isTrue ? "True" : "Mag")")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(isTrue ? Color.secondary : Color.orange)
                     Text(session.directionLocked ? "Locked" : (session.heading != nil ? "Live" : "Manual"))
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(session.directionLocked ? .orange : (session.heading != nil ? .green : .secondary))
@@ -26,6 +32,16 @@ struct DirectionView: View {
             }
             Text("Wind \(c.windSpeedMph.formatted(.number.precision(.fractionLength(0)))) mph from \(rel.clockPosition)")
                 .font(.system(size: 13, weight: .semibold))
+            if CompassMath.isPoor(accuracyDeg: accuracy), let accuracy {
+                Text("±\(Int(accuracy.rounded()))° · move away from metal, recalibrate")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+            } else if fromCompass && !isTrue {
+                Text("Magnetic until GPS fixes")
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
+            }
             if session.headingAvailable && session.heading != nil {
                 Button(session.directionLocked ? "Unlock" : "Lock to target") {
                     session.directionLocked ? session.unlockDirection() : session.lockDirection()

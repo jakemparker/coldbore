@@ -34,16 +34,28 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
         if saved > 0 { targetRangeYd = saved }
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.distanceFilter = 25
         manager.headingFilter = 2
     }
 
+    /// Starts GPS and the compass. Location keeps running (coarse, to save battery) while the
+    /// app is open because Core Location only reports a true-north heading while location
+    /// updates are on; a one-off fix leaves the compass on magnetic north.
     func start() {
         if authorization == .notDetermined { manager.requestWhenInUseAuthorization() }
-        manager.requestLocation()
         if headingAvailable { manager.startUpdatingHeading() }
+        // Authorization callbacks call start() again once location is allowed.
+        if authorization == .authorizedWhenInUse || authorization == .authorizedAlways { manager.startUpdatingLocation() }
     }
 
-    func stopHeading() { manager.stopUpdatingHeading() }
+    /// Stops GPS and the compass while the app isn't on screen.
+    func stop() {
+        manager.stopUpdatingLocation()
+        manager.stopUpdatingHeading()
+    }
+
+    /// True when the compass reading is too rough to trust and needs a recalibration.
+    var headingAccuracyIsPoor: Bool { CompassMath.isPoor(accuracyDeg: headingAccuracyDeg) }
 
     func lockDirection() {
         if let heading { conditions.shotAzimuthDeg = heading }
@@ -94,9 +106,9 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
             return -loc.timestamp.timeIntervalSinceNow <= maxAge && loc.horizontalAccuracy <= maxError
         }
         if good(location, maxAge: 60, maxError: 30) { return location }
+        // Location updates are already running; raising the accuracy makes the next fixes precise.
         manager.desiredAccuracy = kCLLocationAccuracyBest
         defer { manager.desiredAccuracy = kCLLocationAccuracyHundredMeters }
-        manager.requestLocation()
         for _ in 0..<20 {
             try? await Task.sleep(for: .milliseconds(500))
             if good(location, maxAge: 15, maxError: 30) { break }
@@ -108,7 +120,6 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
     func refreshWeather() async {
         guard let loc = location else {
             weatherError = authorization == .denied ? "Location is off" : "Waiting for GPS…"
-            manager.requestLocation()
             return
         }
         loadingWeather = true
@@ -158,6 +169,9 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
             if !directionLocked { conditions.shotAzimuthDeg = value }
         }
     }
+
+    /// Lets watchOS show its calibration prompt when the compass needs it.
+    nonisolated func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool { true }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         Task { @MainActor in

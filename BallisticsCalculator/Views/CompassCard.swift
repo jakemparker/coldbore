@@ -34,8 +34,8 @@ struct CompassCard: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(Int(c.shotAzimuthDeg.rounded()) % 360)° \(c.shotAzimuthDeg.compassPoint)")
                             .font(.display(34, .bold, relativeTo: .title)).monospacedDigit()
-                        Text(session.location.isTrueNorth || !session.location.headingAvailable ? "true bearing" : "magnetic bearing")
-                            .font(.caption2).foregroundStyle(.secondary)
+                        Text(bearingCaption)
+                            .font(.caption2).foregroundStyle(session.shotBearingIsTrue ? Color.secondary : Color.orange)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Wind from \(rel.clockPosition) o'clock")
@@ -81,10 +81,22 @@ struct CompassCard: View {
                 Text("Compass isn't available on this device — enter the bearing manually.")
                     .font(.caption).foregroundStyle(.secondary)
             } else if !session.directionLocked {
-                Text("Point the top of your phone at the target, then tap Lock.")
+                if session.location.headingAccuracyIsPoor, let acc = session.location.headingAccuracy {
+                    Label("Compass is only accurate to ±\(Int(acc.rounded()))°. Move away from vehicles and metal, then wave the phone in a figure-8 to recalibrate.",
+                          systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption).foregroundStyle(.orange)
+                }
+                Text("Hold the phone flat and point the top at the target, or hold it upright and aim the back camera at it, then tap Lock.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+
+    /// Under the bearing: true or magnetic, and while live, which way the phone is being read.
+    private var bearingCaption: String {
+        let north = session.shotBearingIsTrue ? "true bearing" : "magnetic bearing"
+        guard !session.directionLocked, session.location.heading != nil else { return north }
+        return north + (session.location.headingSource == .backCamera ? " · back camera" : " · top edge")
     }
 }
 
