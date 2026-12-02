@@ -96,7 +96,7 @@ struct CompassCard: View {
     private var bearingCaption: String {
         let north = session.shotBearingIsTrue ? "true bearing" : "magnetic bearing"
         guard !session.directionLocked, session.location.heading != nil else { return north }
-        return north + (session.location.headingSource == .backCamera ? " · back camera" : " · top edge")
+        return north + (session.location.usingCameraHeading ? " · back camera" : " · top edge")
     }
 }
 

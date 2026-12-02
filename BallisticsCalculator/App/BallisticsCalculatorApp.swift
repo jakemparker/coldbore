@@ -40,6 +40,7 @@ struct BallisticsCalculatorApp: App {
 
 struct RootView: View {
     @Environment(SessionModel.self) private var session
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var session = session
@@ -51,5 +52,13 @@ struct RootView: View {
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) { SettingsView() }
         }
         .tint(Brand.accent)
+        .onChange(of: scenePhase) { old, phase in
+            // GPS, compass and motion sensors run only while the app is in front, to save battery.
+            if phase == .background {
+                session.location.stop()
+            } else if phase == .active, old == .background {
+                session.start()
+            }
+        }
     }
 }

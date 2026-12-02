@@ -25,6 +25,8 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
     private(set) var authorization: CLAuthorizationStatus
 
     let headingAvailable = CLLocationManager.headingAvailable()
+    /// Between shots, only report moves of this many meters, to save battery.
+    private static let idleDistanceFilterM: CLLocationDistance = 25
     private let manager = CLLocationManager()
 
     override init() {
@@ -34,7 +36,7 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
         if saved > 0 { targetRangeYd = saved }
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
-        manager.distanceFilter = 25
+        manager.distanceFilter = Self.idleDistanceFilterM
         manager.headingFilter = 2
     }
 
@@ -107,8 +109,13 @@ final class WatchSession: NSObject, CLLocationManagerDelegate {
         }
         if good(location, maxAge: 60, maxError: 30) { return location }
         // Location updates are already running; raising the accuracy makes the next fixes precise.
+        // Drop the distance filter too, or standing still would deliver no new fix.
         manager.desiredAccuracy = kCLLocationAccuracyBest
-        defer { manager.desiredAccuracy = kCLLocationAccuracyHundredMeters }
+        manager.distanceFilter = kCLDistanceFilterNone
+        defer {
+            manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+            manager.distanceFilter = Self.idleDistanceFilterM
+        }
         for _ in 0..<20 {
             try? await Task.sleep(for: .milliseconds(500))
             if good(location, maxAge: 15, maxError: 30) { break }

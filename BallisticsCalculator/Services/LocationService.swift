@@ -17,6 +17,9 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     private(set) var isTrueNorth = false
     /// What the heading follows right now: the top edge (flat) or the back camera (upright).
     private(set) var headingSource: HeadingSource = .topEdge
+    /// True when `heading` currently comes from the back camera (upright and Core Motion has a
+    /// calibrated reading); false when it's Core Location's top-edge heading.
+    private(set) var usingCameraHeading = false
     private(set) var authorization: CLAuthorizationStatus
 
     let headingAvailable = CLLocationManager.headingAvailable()
@@ -95,9 +98,11 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
             next = coreHeading
         }
         guard let next else { return }
+        usingCameraHeading = cameraMagneticHeading != nil
+        // Same 1° filter Core Location applies, so the number doesn't flicker; but a switch
+        // between true and magnetic always goes through, since the session copies both together.
+        if let heading, next.isTrue == isTrueNorth, CompassMath.angleBetween(heading, next.value) < 1 { return }
         isTrueNorth = next.isTrue
-        // Same 1° filter Core Location applies, so the number doesn't flicker.
-        if let heading, CompassMath.angleBetween(heading, next.value) < 1 { return }
         heading = next.value
     }
 
