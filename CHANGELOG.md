@@ -6,6 +6,9 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 
 ## [Unreleased]
 ### Added
+- **Claude Code pull request review** (CI only): non-draft PRs get an automatic review, `@claude` mentions get a
+  reply, and automated back-and-forth with Grok Bot stops after two critique rounds. See `.github/CLAUDE_REVIEW.md`.
+
 - **Phone and web solvers are checked against the same numbers** (tests and CI only): the reference
   trajectories moved to `fixtures/solver-reference.json`, a new Swift test checks the iPhone/Watch solver against
   them as the web tests already did, and GitHub Actions runs both test suites on pull requests. No change to

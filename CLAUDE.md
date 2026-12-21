@@ -25,3 +25,5 @@ One product, three apps, one version number:
 - Don't commit build output (`build/`, `build-lab/` output).
 - App icon is drawn by `design/AppIcon.swift`; regenerate rather than editing the PNG.
 - Branches `feature/…`, `fix/…`, `release/x.y.z`; PR into `main`; bump the shared version + CHANGELOG on release.
+- Pull request reviews follow `.github/CLAUDE_REVIEW.md`: concise critique, one verdict line, no bot mentions,
+  and no commits unless `@claude` explicitly asks for a fix.
