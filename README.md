@@ -79,6 +79,9 @@ gh pr create --fill
 
 Every pushed branch gets its own **Vercel preview deployment** (linked on the PR), so web changes can be tried before they go live. Merging to `main` deploys https://elite-ballistics.vercel.app.
 
+### Pull request review
+Non-draft pull requests are reviewed by Claude Code (`.github/workflows/claude-review.yml`). Mention `@claude` on a pull request to ask a follow-up. Grok Bot may evaluate that review. Automated critique stops after two rounds unless you comment `@claude` yourself. Setup, secrets, and the stopping rule are in [`.github/CLAUDE_REVIEW.md`](.github/CLAUDE_REVIEW.md).
+
 ### Versions
 One version number covers the iPhone, Watch, and web apps, following [Semantic Versioning](https://semver.org):
 - **Patch** (1.5.0 → 1.5.1): bug fixes only.
