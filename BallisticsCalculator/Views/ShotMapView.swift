@@ -13,6 +13,8 @@ struct ShotMapView: View {
     @State private var selectedShotID: UUID?
     @State private var position: MapCameraPosition = .automatic
     @State private var showHunts = false
+    /// The bottom card starts as a slim bar so the map stays visible; tapping it opens the details.
+    @State private var cardExpanded = false
 
     private var hunt: Hunt? { hunts.first { $0.id == selectedHuntID } ?? hunts.first }
     private var shots: [RecordedShot] { hunt?.sortedShots ?? [] }
@@ -44,20 +46,14 @@ struct ShotMapView: View {
                 MapCompass()
                 MapScaleView()
             }
-            .overlay {
-                if shots.isEmpty {
-                    ContentUnavailableView("No shots yet", systemImage: "mappin.slash",
-                                           description: Text("Tap Record shot on the Shoot tab after you fire. The pin lands at the range and bearing you shot."))
-                        .padding(24)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                        .padding(32)
-                }
-            }
             .safeAreaInset(edge: .bottom) {
-                if let shot = selectedShot, let index = shots.firstIndex(where: { $0.id == shot.id }) {
-                    ShotDetailPanel(shot: shot, number: index + 1) { delete(shot) }
+                if shots.isEmpty {
+                    NoShotsCard(expanded: $cardExpanded)
                         .padding(.horizontal, 12).padding(.bottom, 8)
-                } else if !shots.isEmpty {
+                } else if let shot = selectedShot, let index = shots.firstIndex(where: { $0.id == shot.id }) {
+                    ShotDetailPanel(shot: shot, number: index + 1, expanded: $cardExpanded) { delete(shot) }
+                        .padding(.horizontal, 12).padding(.bottom, 8)
+                } else {
                     ShotStrip(shots: shots) { select($0) }
                         .padding(.bottom, 8)
                 }
@@ -90,6 +86,7 @@ struct ShotMapView: View {
         }
         .onChange(of: session.focusedShotID) { applyFocus() }
         .onChange(of: selectedShotID) { _, id in
+            cardExpanded = false
             if let shot = shots.first(where: { $0.id == id }) { frame(shot) }
         }
     }
@@ -164,6 +161,38 @@ private struct ShotStrip: View {
     }
 }
 
+/// Shown before any shot is recorded: a slim bar that opens to explain how pins get here.
+private struct NoShotsCard: View {
+    @Binding var expanded: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.snappy) { expanded.toggle() }
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    Image(systemName: "mappin.slash").foregroundStyle(.secondary)
+                    Text("No shots yet").font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Image(systemName: expanded ? "chevron.down" : "chevron.up")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                }
+                if expanded {
+                    Text("Tap Record shot on the Shoot tab after you fire. The pin lands at the range and bearing you shot.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity)
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .contentShape(Rectangle())
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(expanded ? "Hides the explanation" : "Shows how to record a shot")
+    }
+}
+
 /// The selected shot: live distance and direction from you to the pin, result and notes.
 private struct ShotDetailPanel: View {
     @Environment(SessionModel.self) private var session
@@ -171,6 +200,7 @@ private struct ShotDetailPanel: View {
     @AppStorage("rangeUnit") private var rangeUnit: RangeUnit = .yards
     @Bindable var shot: RecordedShot
     let number: Int
+    @Binding var expanded: Bool
     let onDelete: () -> Void
 
     @State private var confirmDelete = false
@@ -180,6 +210,40 @@ private struct ShotDetailPanel: View {
     }
 
     var body: some View {
+        Group {
+            if expanded { full } else { collapsed }
+        }
+        .padding(expanded ? 16 : 12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .onChange(of: shot.outcomeRaw) { try? context.save() }
+        .confirmationDialog("Delete Shot \(number)?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete shot", role: .destructive, action: onDelete)
+        }
+    }
+
+    private func toggle() { withAnimation(.snappy) { expanded.toggle() } }
+
+    /// One line: which shot, how far and which way to walk. Tap to open.
+    private var collapsed: some View {
+        Button(action: toggle) {
+            HStack(spacing: 12) {
+                walkArrow(size: 22)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Shot \(number) · \(walkHeadline)").font(.subheadline.weight(.semibold)).monospacedDigit()
+                    Text(walkDetail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: shot.outcome.systemImage).foregroundStyle(Brand.accent)
+                    .accessibilityLabel(shot.outcome.label)
+                Image(systemName: "chevron.up").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows shot details")
+    }
+
+    private var full: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Shot \(number)").font(.display(24, .bold, relativeTo: .title2))
@@ -195,6 +259,12 @@ private struct ShotDetailPanel: View {
                         .font(.subheadline.weight(.semibold))
                 }
                 .tint(Brand.accent)
+                Button(action: toggle) {
+                    Image(systemName: "chevron.down").font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary).padding(.leading, 6)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Collapse")
             }
 
             walkTo
@@ -225,27 +295,48 @@ private struct ShotDetailPanel: View {
                 .buttonBorderShape(.roundedRectangle(radius: 3))
             }
         }
-        .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-        .onChange(of: shot.outcomeRaw) { try? context.save() }
-        .confirmationDialog("Delete Shot \(number)?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete shot", role: .destructive, action: onDelete)
+    }
+
+    /// Where the pin is from you, or nil until there's a location fix.
+    private var walk: (meters: Double, bearing: Double, inside: Bool)? {
+        guard let you else { return nil }
+        let meters = Geodesy.distance(from: you, to: shot.target)
+        return (meters, Geodesy.bearing(from: you, to: shot.target), meters <= shot.searchRadiusM)
+    }
+
+    private var walkHeadline: String {
+        guard let walk else { return "waiting for location" }
+        return walk.inside ? "in search area" : "\(distance(walk.meters)) away"
+    }
+
+    private var walkDetail: String {
+        guard let walk else { return shotSummary }
+        return walk.inside ? "Look within \(distance(shot.searchRadiusM)) of the pin"
+                           : "Head \(Int(walk.bearing.rounded()) % 360)° \(walk.bearing.compassPoint)"
+    }
+
+    @ViewBuilder
+    private func walkArrow(size: CGFloat) -> some View {
+        if let walk {
+            Image(systemName: walk.inside ? "scope" : "location.north.fill")
+                .font(.system(size: size, weight: .semibold))
+                .foregroundStyle(Brand.accent)
+                .rotationEffect(.degrees(walk.inside ? 0 : walk.bearing - (session.location.heading ?? 0)))
+                .animation(.easeOut(duration: 0.2), value: session.location.heading)
+                .frame(width: size + 10)
+        } else {
+            Image(systemName: "location.slash")
+                .font(.system(size: size * 0.8)).foregroundStyle(.secondary)
+                .frame(width: size + 10)
         }
     }
 
     @ViewBuilder
     private var walkTo: some View {
-        if let you {
-            let meters = Geodesy.distance(from: you, to: shot.target)
-            let bearing = Geodesy.bearing(from: you, to: shot.target)
-            let inside = meters <= shot.searchRadiusM
+        if let walk {
+            let meters = walk.meters, bearing = walk.bearing, inside = walk.inside
             HStack(spacing: 14) {
-                Image(systemName: inside ? "scope" : "location.north.fill")
-                    .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(Brand.accent)
-                    .rotationEffect(.degrees(inside ? 0 : bearing - (session.location.heading ?? 0)))
-                    .animation(.easeOut(duration: 0.2), value: session.location.heading)
-                    .frame(width: 40)
+                walkArrow(size: 30)
                 VStack(alignment: .leading, spacing: 0) {
                     if inside {
                         Text("You're in the search area").font(.display(22, .bold, relativeTo: .title3))
