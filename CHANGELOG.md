@@ -5,6 +5,11 @@ All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](h
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+### Changed
+- **Map card no longer covers the map** (iPhone): the "No shots yet" message and the selected shot's card now
+  start as a slim bar at the bottom showing distance and direction to the pin; tap it to open the full card
+  (result, notes, walking directions, delete) and tap the chevron to shrink it again.
+
 ### Added
 - **Claude Code pull request review** (CI only): non-draft PRs get an automatic review, `@claude` mentions get a
   reply, and automated back-and-forth with Grok Bot stops after two critique rounds. See `.github/CLAUDE_REVIEW.md`.
