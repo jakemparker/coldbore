@@ -10,7 +10,7 @@ Claude Code reviews pull requests in this repository. Grok Bot can then evaluate
 
 ## Setup
 
-1. Install the [Claude GitHub App](https://github.com/apps/claude) on `jakemparker/elite-ballistics`.
+1. Install the [Claude GitHub App](https://github.com/apps/claude) on `jakemparker/coldbore`.
 2. Add **one** repository Actions secret:
    - `CLAUDE_CODE_OAUTH_TOKEN` — Claude Pro/Max subscription token from `claude setup-token`
    - `ANTHROPIC_API_KEY` — Anthropic API key
