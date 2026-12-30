@@ -2,18 +2,18 @@ import { isKnownReticle } from './ballistics/bdc'
 import { clampMaxRange, uid, type Cartridge, type Data, type Profile, type Rifle, type Scope } from './store'
 
 export interface BackupFile {
-  app: 'elite-ballistics'
+  app: 'coldbore'
   version: 1
   exportedAt: string
   data: Data
 }
 
 export function makeBackup(data: Data, now = new Date()): BackupFile {
-  return { app: 'elite-ballistics', version: 1, exportedAt: now.toISOString(), data }
+  return { app: 'coldbore', version: 1, exportedAt: now.toISOString(), data }
 }
 
 export function backupFileName(now = new Date()) {
-  return `Elite Ballistics backup ${now.toISOString().slice(0, 10)}.json`
+  return `ColdBore backup ${now.toISOString().slice(0, 10)}.json`
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -21,11 +21,14 @@ const str = (v: unknown, d = '') => (typeof v === 'string' ? v : d)
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
 const arr = (v: unknown) => (Array.isArray(v) ? v.filter(isObj) : [])
 
+// Backups made before the app was renamed carry the old name; they must keep importing.
+const APP_IDS: unknown[] = ['coldbore', 'elite-ballistics']
+
 /** Validates and normalizes an imported file; throws a readable error if it isn't a backup. */
 export function parseBackup(text: string): Data {
   let raw: unknown
-  try { raw = JSON.parse(text) } catch { throw new Error('That file isn’t an Elite Ballistics backup.') }
-  if (!isObj(raw) || raw.app !== 'elite-ballistics' || !isObj(raw.data)) throw new Error('That file isn’t an Elite Ballistics backup.')
+  try { raw = JSON.parse(text) } catch { throw new Error('That file isn’t a ColdBore backup.') }
+  if (!isObj(raw) || !APP_IDS.includes(raw.app) || !isObj(raw.data)) throw new Error('That file isn’t a ColdBore backup.')
   if (num(raw.version, 0) > 1) throw new Error('This backup is from a newer version of the app. Reload the page and try again.')
   const d = raw.data
 

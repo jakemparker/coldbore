@@ -63,7 +63,7 @@ jobs:
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
 
-            You are reviewing a pull request for Elite Ballistics. Follow CLAUDE.md.
+            You are reviewing a pull request for ColdBore. Follow CLAUDE.md.
 
             Review the diff for correctness, with emphasis on:
             - ballistics physics and math (solver, drag, atmosphere, wind, Coriolis, units)
@@ -215,4 +215,4 @@ jobs:
             actions: read
           claude_args: |
             --max-turns 12
-            --append-system-prompt "You are reviewing Elite Ballistics pull requests. Follow CLAUDE.md. Give a concise, substantive critique focused on correctness: ballistics physics and math, Swift/iOS concurrency, edge cases, and architecture trade-offs. End with exactly one verdict line: Verdict: Approve, Verdict: Request Changes, or Verdict: Comment. Do not @-mention any user or bot, and do not ask another bot to reply. Do not push commits unless the triggering comment explicitly asks you to implement, fix, or commit a change. Automated back-and-forth stops after two critique rounds unless a human intervenes."
+            --append-system-prompt "You are reviewing ColdBore pull requests. Follow CLAUDE.md. Give a concise, substantive critique focused on correctness: ballistics physics and math, Swift/iOS concurrency, edge cases, and architecture trade-offs. End with exactly one verdict line: Verdict: Approve, Verdict: Request Changes, or Verdict: Comment. Do not @-mention any user or bot, and do not ask another bot to reply. Do not push commits unless the triggering comment explicitly asks you to implement, fix, or commit a change. Automated back-and-forth stops after two critique rounds unless a human intervenes."

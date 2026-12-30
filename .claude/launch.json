@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "elite-ballistics-web",
+      "name": "coldbore-web",
       "runtimeExecutable": "sh",
       "runtimeArgs": ["-c", "cd web && npx vite --port 5180 --strictPort"],
       "port": 5180

@@ -18,7 +18,7 @@ struct ContentView: View {
                     EmptyStateView()
                 }
             }
-            .navigationTitle(store.activeProfile?.name ?? "Elite Ballistics")
+            .navigationTitle(store.activeProfile?.name ?? "ColdBore")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if store.profiles.count > 1 {
@@ -43,7 +43,7 @@ struct EmptyStateView: View {
             Image(systemName: "iphone.and.arrow.forward")
                 .font(.title2).foregroundStyle(.tint)
             Text("No profiles yet").font(.headline)
-            Text("Open Elite Ballistics on your iPhone. Your profiles will appear here automatically.")
+            Text("Open ColdBore on your iPhone. Your profiles will appear here automatically.")
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text(AppVersion.display).font(.system(size: 10)).foregroundStyle(.tertiary)
         }
@@ -74,7 +74,7 @@ struct ProfilePicker: View {
                 }
             }
             }
-            Text("Elite Ballistics \(AppVersion.display)")
+            Text("ColdBore \(AppVersion.display)")
                 .font(.caption2).foregroundStyle(.secondary)
                 .listRowBackground(Color.clear)
         }

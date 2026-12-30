@@ -74,6 +74,7 @@ function seed(): Data {
   }
 }
 
+// Keeps the app's original name on purpose: changing it would hide everyone's saved profiles and equipment.
 const KEY = 'elite-ballistics-v1'
 
 function load(): Data {

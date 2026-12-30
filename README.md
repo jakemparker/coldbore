@@ -2,7 +2,7 @@
 
 # ColdBore
 
-Precision ballistics calculator for iPhone, Apple Watch and the web. Formerly Elite Ballistics.
+Precision ballistics calculator for iPhone, Apple Watch and the web.
 
 SwiftUI + SwiftData app that combines a saved **rifle + scope + cartridge** profile with live weather and compass direction to produce a firing solution.
 
@@ -103,7 +103,7 @@ One version number covers the iPhone, Watch, and web apps, following [Semantic V
 5. Tag the merge commit and push the tag:
    ```bash
    git switch main && git pull
-   git tag -a vx.y.z -m "Elite Ballistics x.y.z"
+   git tag -a vx.y.z -m "ColdBore x.y.z"
    git push origin vx.y.z
    ```
 6. Install the new build on your devices (iPhone and Watch) from `main`.

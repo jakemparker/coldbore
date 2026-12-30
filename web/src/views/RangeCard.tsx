@@ -140,7 +140,7 @@ function conditionLines(c: CardData) {
 function PrintHeader({ card }: { card: CardData }) {
   return (
     <div style={{ marginBottom: 12 }}>
-      <h1 style={{ margin: 0 }}>Range Card <span style={{ color: '#ff9500', fontSize: 14 }}>Elite Ballistics</span></h1>
+      <h1 style={{ margin: 0 }}>Range Card <span style={{ color: '#ff9500', fontSize: 14 }}>ColdBore</span></h1>
       <h3 style={{ margin: '6px 0' }}>{profileName(card.data, card.profile)}</h3>
       {[...gearLines(card), ...conditionLines(card)].map((l) => <div key={l} style={{ fontSize: 12 }}>{l}</div>)}
     </div>
@@ -158,7 +158,7 @@ function asText(c: CardData) {
       + pad(`${w >= 0 ? 'R' : 'L'} ${fmt(Math.abs(w), c.digits)} (${plural(clicks(c, w))})`, 20)
       + pad(fmt(pt.velocityFps, 0), 7) + pad(fmt(pt.energyFtLb, 0), 7))
   }
-  lines.push('', 'Sent from Elite Ballistics')
+  lines.push('', 'Sent from ColdBore')
   return lines.join('\n')
 }
 
@@ -179,7 +179,7 @@ function asImage(c: CardData): Promise<Blob> {
   }
   let y = pad + 24
   text('Range Card', pad, y, 28, 800)
-  text('Elite Ballistics', W - pad, y - 4, 14, 650, '#ff9500', 'right')
+  text('ColdBore', W - pad, y - 4, 14, 650, '#ff9500', 'right')
   y += 26; text(profileName(c.data, c.profile), pad, y, 16, 700)
   for (const l of info) { y += 17; text(l, pad, y, 11.5) }
   y += 22; text('Conditions', pad, y, 11.5, 650, '#6c6c72')

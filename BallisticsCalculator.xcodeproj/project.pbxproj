@@ -304,7 +304,7 @@
 				CURRENT_PROJECT_VERSION = 13;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Elite Ballistics";
+				INFOPLIST_KEY_CFBundleDisplayName = "ColdBore";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your location is used for local weather, to correct for the Earth's rotation, and to place recorded shots on the map. The compass sets your shot direction.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -334,7 +334,7 @@
 				CURRENT_PROJECT_VERSION = 13;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Elite Ballistics";
+				INFOPLIST_KEY_CFBundleDisplayName = "ColdBore";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your location is used for local weather, to correct for the Earth's rotation, and to place recorded shots on the map. The compass sets your shot direction.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -503,7 +503,7 @@
 				CURRENT_PROJECT_VERSION = 13;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Elite Ballistics";
+				INFOPLIST_KEY_CFBundleDisplayName = "ColdBore";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your location is used for local weather, magnetic declination, and Coriolis. The compass sets your shot direction.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.tamaracksoftware.ballistics;
@@ -535,7 +535,7 @@
 				CURRENT_PROJECT_VERSION = 13;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Elite Ballistics";
+				INFOPLIST_KEY_CFBundleDisplayName = "ColdBore";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your location is used for local weather, magnetic declination, and Coriolis. The compass sets your shot direction.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.tamaracksoftware.ballistics;

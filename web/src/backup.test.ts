@@ -18,9 +18,15 @@ describe('backup', () => {
     expect(back).toEqual(sample)
   })
 
+  it('imports backups made under the old app name', () => {
+    const old = { ...makeBackup(sample), app: 'elite-ballistics' }
+    expect(parseBackup(JSON.stringify(old))).toEqual(sample)
+  })
+
   it('rejects files that are not backups', () => {
-    expect(() => parseBackup('not json')).toThrow(/isn’t an Elite Ballistics backup/)
-    expect(() => parseBackup(JSON.stringify({ hello: 1 }))).toThrow(/isn’t an Elite Ballistics backup/)
+    expect(() => parseBackup('not json')).toThrow(/isn’t a ColdBore backup/)
+    expect(() => parseBackup(JSON.stringify({ ...makeBackup(sample), app: 'other' }))).toThrow(/isn’t a ColdBore backup/)
+    expect(() => parseBackup(JSON.stringify({ hello: 1 }))).toThrow(/isn’t a ColdBore backup/)
   })
 
   it('cleans bad values and dangling references', () => {

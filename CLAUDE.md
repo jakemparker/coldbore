@@ -1,4 +1,4 @@
-# Elite Ballistics — notes for Claude
+# ColdBore — notes for Claude
 
 One product, three apps, one version number:
 - iOS (SwiftUI + SwiftData): `BallisticsCalculator/`, Xcode project `BallisticsCalculator.xcodeproj`

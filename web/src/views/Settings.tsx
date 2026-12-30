@@ -27,7 +27,7 @@ function BackupSection() {
     }
     try {
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Elite Ballistics backup' })
+        await navigator.share({ files: [file], title: 'ColdBore backup' })
         saved()
       } else {
         const a = document.createElement('a')
@@ -147,7 +147,7 @@ export function Settings() {
       <DeclinationSection />
       <BackupSection />
       <div><div className="list-head">About</div><div className="list">
-        <div className="field"><label>App</label><span className="muted">Elite Ballistics (web)</span></div>
+        <div className="field"><label>App</label><span className="muted">ColdBore (web)</span></div>
         <div className="field"><label>Version</label><span className="muted num">{APP_VERSION}{APP_COMMIT ? ` · ${APP_COMMIT}` : ''}</span></div>
         {IS_PREVIEW && <div className="field"><label>Preview build</label><span className="accent small">{APP_BRANCH}</span></div>}
         <div className="field"><label>Solver</label><span className="muted">Point-mass, RK4</span></div>

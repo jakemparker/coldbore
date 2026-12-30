@@ -180,7 +180,7 @@ struct RangeCardExportView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Range Card").font(.title.bold())
                 Spacer()
-                Text("Elite Ballistics").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.accent)
+                Text("ColdBore").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.accent)
             }
 
             VStack(alignment: .leading, spacing: 3) {
@@ -285,7 +285,7 @@ enum RangeCardExporter {
             )
         }
         lines.append("")
-        lines.append("Sent from Elite Ballistics")
+        lines.append("Sent from ColdBore")
         return lines.joined(separator: "\n")
     }
 }
