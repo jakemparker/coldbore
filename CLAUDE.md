@@ -3,7 +3,7 @@
 One product, three apps, one version number:
 - iOS (SwiftUI + SwiftData): `BallisticsCalculator/`, Xcode project `BallisticsCalculator.xcodeproj`
 - Apple Watch: `BallisticsWatch/`; shared code in `Shared/`
-- Web (React + Vite + TS, PWA): `web/`, deployed to elite-ballistics.vercel.app on merge to `main`
+- Web (React + Vite + TS, PWA): `web/`, deployed to coldbore-ballistics.vercel.app on merge to `main`
 
 ## Commands
 - iOS: build/run in the simulator; tests in `BallisticsCalculatorTests/` check solver behavior and approximate

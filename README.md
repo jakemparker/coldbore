@@ -32,7 +32,7 @@ Source files: `Shared/Ballistics/` (used by both the iPhone and Watch apps). Tes
 The brand artwork is in `coldbore-brand/`. `design/AppIcon.swift` builds the iPhone, Watch and web icons from `coldbore-icon.jpeg`. To rebuild them, run `swift design/AppIcon.swift` from the repository root.
 
 ## Web version
-`web/` is a React + Vite port of the app, deployed at **https://elite-ballistics.vercel.app**. It can be installed to a phone's home screen and works offline.
+`web/` is a React + Vite port of the app, deployed at **https://coldbore-ballistics.vercel.app**. It can be installed to a phone's home screen and works offline.
 
 - The solver is a line-for-line TypeScript port. `npm test` in `web/` checks it against reference trajectories exported from the Swift solver.
 - The equipment library (`web/src/data/library.json`) is exported from the iOS catalog, so both apps offer the same presets.
@@ -81,7 +81,7 @@ git push -u origin feature/my-change
 gh pr create --fill
 ```
 
-Every pushed branch gets its own **Vercel preview deployment** (linked on the PR), so web changes can be tried before they go live. Merging to `main` deploys https://elite-ballistics.vercel.app.
+Every pushed branch gets its own **Vercel preview deployment** (linked on the PR), so web changes can be tried before they go live. Merging to `main` deploys https://coldbore-ballistics.vercel.app.
 
 ### Pull request review
 Non-draft pull requests are reviewed by Claude Code (`.github/workflows/claude-review.yml`). Mention `@claude` on a pull request to ask a follow-up. Grok Bot may evaluate that review. Automated critique stops after two rounds unless you comment `@claude` yourself. Setup, secrets, and the stopping rule are in [`.github/CLAUDE_REVIEW.md`](.github/CLAUDE_REVIEW.md).
