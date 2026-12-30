@@ -106,7 +106,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 
 ## [1.3.0] — 2026-10-19
 ### Added
-- **Web app** (installable, works offline) at https://elite-ballistics.vercel.app with the same solver and library.
+- **Web app** (installable, works offline) at https://coldbore-ballistics.vercel.app with the same solver and library.
 - Web: backup export/import, icons matching iOS, automatic magnetic declination from GPS (NOAA WMM2025).
 - GitHub pushes deploy the web app automatically.
 
