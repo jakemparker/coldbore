@@ -15,7 +15,7 @@ Open `BallisticsCalculator.xcodeproj` in Xcode 26 or later, select an iPhone sim
 - **Shoot tab**: pick a profile. Location pulls current weather from Open-Meteo (no API key). Point the phone at the target and tap **Lock to Compass**. Wind is resolved against that bearing, and you get elevation/windage in your scope's units and clicks. The **Range Card** shows the full dope table.
 
 - **Equipment library**: 49 rifle models (274 model and caliber combinations), 65 scopes and 116 factory loads across 24 calibers, focused on popular North American hunting gear. Choose a rifle model, then its caliber. The ammo list shows only loads in your rifle's caliber. Search matches every word you type, so "xbolt 308" works.
-- **BDC holdovers**: for Vortex Dead-Hold BDC scopes, the app shows which hashmark to hold, the expected miss at that hold and the wind hash to use, with a reticle diagram. Holds are adjusted for second-focal-plane magnification.
+- **Reticle holdovers**: The app shows which hashmark to hold, the expected miss at that hold and the wind hash to use, with a reticle diagram. Holds are adjusted for second-focal-plane magnification.
 
 ## Solver
 Point-mass 3-DOF trajectory with RK4 integration against the standard G1/G7 drag tables, using moist-air density from station pressure, temperature and humidity. Corrections:
