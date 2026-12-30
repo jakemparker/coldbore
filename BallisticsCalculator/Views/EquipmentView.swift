@@ -259,7 +259,7 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    LabeledContent("App", value: "Elite Ballistics")
+                    LabeledContent("App", value: "ColdBore")
                     LabeledContent("Version", value: AppVersion.display)
                     LabeledContent("Solver", value: "Point-mass, RK4")
                     LabeledContent("Drag models", value: "G1, G7")

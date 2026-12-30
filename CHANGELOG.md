@@ -1,11 +1,15 @@
 # Changelog
 
-All notable changes to Elite Ballistics. Versions follow [Semantic Versioning](https://semver.org):
+All notable changes to ColdBore. Versions follow [Semantic Versioning](https://semver.org):
 **MAJOR** for breaking changes or saved-data format changes, **MINOR** for new features, **PATCH** for bug fixes.
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
 ### Changed
+- **The app is now called ColdBore** (iPhone, Watch, web): the new name shows under the icon, inside the apps, and on
+  shared range cards and backups. Saved profiles and equipment carry over, and older backup files still import.
+- **New ColdBore app icon** (iPhone, Watch, web): replaces the old scope icon. Android home-screen icons get their own
+  version with more background, so the dial isn't cropped. The README has the ColdBore banner.
 - **Map card no longer covers the map** (iPhone): the "No shots yet" message and the selected shot's card now
   start as a slim bar at the bottom showing distance and direction to the pin; tap it to open the full card
   (result, notes, walking directions, delete) and tap the chevron to shrink it again.

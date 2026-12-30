@@ -1,97 +1,158 @@
 import AppKit
 import CoreGraphics
 
-// Renders the app icon: a scope view with a BDC-style reticle and an orange hold dot.
-let size = 1024
-let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "AppIcon.png"
-let cs = CGColorSpaceCreateDeviceRGB()
-let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
-                    space: cs, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-let S = CGFloat(size)
-let c = CGPoint(x: S / 2, y: S / 2)
+// Builds every app icon from the ColdBore artwork (coldbore-brand/coldbore-icon.jpeg).
+// Run from the repository root:  swift design/AppIcon.swift
+//
+// The artwork is a rounded tile with a metal rim on a white background. iOS, watchOS and Android apply their own
+// mask, so icons must be full-bleed squares. This removes the rim and white corners by continuing the carbon-fiber
+// weave to the edges. The dial itself is not changed.
 
-func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> CGColor {
-    CGColor(colorSpace: cs, components: [r / 255, g / 255, b / 255, a])!
+struct Pixels {
+    let size: Int
+    var data: [UInt8]   // RGBA, sRGB
+
+    init(size: Int) {
+        self.size = size
+        data = [UInt8](repeating: 255, count: size * size * 4)
+    }
+
+    func luma(_ x: Int, _ y: Int) -> Int {
+        let i = (y * size + x) * 4
+        return (Int(data[i]) * 2 + Int(data[i + 1]) * 5 + Int(data[i + 2])) / 8
+    }
+
+    func isWhite(_ x: Int, _ y: Int) -> Bool {
+        let i = (y * size + x) * 4
+        return min(data[i], data[i + 1], data[i + 2]) > 190
+    }
 }
 
-// Background: deep charcoal-olive gradient.
-let bg = CGGradient(colorsSpace: cs, colors: [rgb(44, 48, 40), rgb(18, 20, 17)] as CFArray, locations: [0, 1])!
-ctx.drawLinearGradient(bg, start: CGPoint(x: 0, y: S), end: CGPoint(x: S, y: 0), options: [])
+let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
+let opaque = CGImageAlphaInfo.noneSkipLast.rawValue
 
-// Scope tube / eyepiece ring.
-let outerR: CGFloat = 452
-let ringR: CGFloat = 414
-ctx.setFillColor(rgb(10, 11, 10))
-ctx.fillEllipse(in: CGRect(x: c.x - outerR, y: c.y - outerR, width: outerR * 2, height: outerR * 2))
-let ringGrad = CGGradient(colorsSpace: cs, colors: [rgb(92, 96, 88), rgb(36, 38, 34)] as CFArray, locations: [0, 1])!
-ctx.saveGState()
-ctx.addEllipse(in: CGRect(x: c.x - 440, y: c.y - 440, width: 880, height: 880))
-ctx.addEllipse(in: CGRect(x: c.x - ringR - 6, y: c.y - ringR - 6, width: (ringR + 6) * 2, height: (ringR + 6) * 2))
-ctx.clip(using: .evenOdd)
-ctx.drawLinearGradient(ringGrad, start: CGPoint(x: 0, y: S), end: CGPoint(x: S, y: 0), options: [])
-ctx.restoreGState()
-
-// Lens: bright field-of-view with a soft vignette.
-let lens = CGRect(x: c.x - ringR, y: c.y - ringR, width: ringR * 2, height: ringR * 2)
-ctx.saveGState()
-ctx.addEllipse(in: lens)
-ctx.clip()
-let sky = CGGradient(colorsSpace: cs, colors: [rgb(236, 230, 214), rgb(204, 196, 172)] as CFArray, locations: [0, 1])!
-ctx.drawLinearGradient(sky, start: CGPoint(x: c.x, y: c.y + ringR), end: CGPoint(x: c.x, y: c.y - ringR), options: [])
-let vignette = CGGradient(colorsSpace: cs, colors: [rgb(0, 0, 0, 0), rgb(0, 0, 0, 0), rgb(0, 0, 0, 0.45)] as CFArray,
-                          locations: [0, 0.72, 1])!
-ctx.drawRadialGradient(vignette, startCenter: c, startRadius: 0, endCenter: c, endRadius: ringR, options: [])
-
-// Reticle (MOA scale: 1 MOA = u points). Image y-axis points up, so "down" is negative.
-let u: CGFloat = 24
-let ink = rgb(22, 22, 20)
-ctx.setStrokeColor(ink)
-ctx.setLineCap(.butt)
-func line(_ x1: CGFloat, _ y1: CGFloat, _ x2: CGFloat, _ y2: CGFloat, _ w: CGFloat) {
-    ctx.setLineWidth(w)
-    ctx.move(to: CGPoint(x: c.x + x1 * u, y: c.y + y1 * u))
-    ctx.addLine(to: CGPoint(x: c.x + x2 * u, y: c.y + y2 * u))
-    ctx.strokePath()
-}
-let edge = ringR / u + 1
-// Heavy posts.
-line(-edge, 0, -8, 0, 30)
-line(8, 0, edge, 0, 30)
-line(0, edge, 0, 8, 30)
-line(0, -11, 0, -edge, 30)
-// Fine crosshair.
-line(-8, 0, 8, 0, 9)
-line(0, 8, 0, -11, 9)
-// Windage hashes every 2 MOA.
-for x in [2.0, 4.0, 6.0] as [CGFloat] {
-    line(x, -0.9, x, 0.9, 9)
-    line(-x, -0.9, -x, 0.9, 9)
-}
-// Holdover hashes at 1.5, 4.5, 7.5 MOA.
-for y in [1.5, 4.5, 7.5] as [CGFloat] {
-    line(-1.3, -y, 1.3, -y, 10)
+func load(_ path: String) -> Pixels {
+    guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
+          let image = CGImageSourceCreateImageAtIndex(source, 0, nil), image.width == image.height
+    else { fatalError("Can't read a square image at \(path). Run this from the repository root.") }
+    var pixels = Pixels(size: image.width)
+    let size = image.width
+    pixels.data.withUnsafeMutableBytes { buffer in
+        let ctx = CGContext(data: buffer.baseAddress, width: size, height: size, bitsPerComponent: 8,
+                            bytesPerRow: size * 4, space: sRGB, bitmapInfo: opaque)!
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+    }
+    return pixels
 }
 
-// Orange hold dot on the 2nd hashmark, with a halo.
-let hold = CGPoint(x: c.x, y: c.y - 4.5 * u)
-ctx.setStrokeColor(rgb(255, 149, 0, 0.55))
-ctx.setLineWidth(10)
-ctx.strokeEllipse(in: CGRect(x: hold.x - 50, y: hold.y - 50, width: 100, height: 100))
-ctx.setFillColor(rgb(255, 149, 0))
-ctx.fillEllipse(in: CGRect(x: hold.x - 32, y: hold.y - 32, width: 64, height: 64))
+func write(_ pixels: Pixels, side: Int, to path: String) {
+    var copy = pixels.data
+    let image = copy.withUnsafeMutableBytes { buffer in
+        CGContext(data: buffer.baseAddress, width: pixels.size, height: pixels.size, bitsPerComponent: 8,
+                  bytesPerRow: pixels.size * 4, space: sRGB, bitmapInfo: opaque)!.makeImage()!
+    }
+    let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+                        space: sRGB, bitmapInfo: opaque)!
+    ctx.interpolationQuality = .high
+    ctx.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+    let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)
+    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: path))
+    print("wrote \(path) (\(side)x\(side))")
+}
 
-ctx.restoreGState()
+/// Distance in pixels from each pixel to the white background or the image border (two-pass chamfer).
+func insetDistance(_ art: Pixels) -> [Float] {
+    let n = art.size
+    var outside = [Bool](repeating: false, count: n * n)
+    var stack = [(0, 0), (n - 1, 0), (0, n - 1), (n - 1, n - 1)]
+    while let (x, y) = stack.popLast() {
+        guard x >= 0, y >= 0, x < n, y < n, !outside[y * n + x], art.isWhite(x, y) else { continue }
+        outside[y * n + x] = true
+        stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    }
+    var d = [Float](repeating: 0, count: n * n)
+    for y in 1..<(n - 1) { for x in 1..<(n - 1) where !outside[y * n + x] { d[y * n + x] = .greatestFiniteMagnitude } }
+    let diagonal = Float(2).squareRoot()
+    for y in 1..<(n - 1) {
+        for x in 1..<(n - 1) {
+            let i = y * n + x
+            d[i] = min(d[i], d[i - 1] + 1, d[i - n] + 1, d[i - n - 1] + diagonal, d[i - n + 1] + diagonal)
+        }
+    }
+    for y in (1..<(n - 1)).reversed() {
+        for x in (1..<(n - 1)).reversed() {
+            let i = y * n + x
+            d[i] = min(d[i], d[i + 1] + 1, d[i + n] + 1, d[i + n + 1] + diagonal, d[i + n - 1] + diagonal)
+        }
+    }
+    return d
+}
 
-// Lens glint.
-ctx.saveGState()
-ctx.addEllipse(in: lens)
-ctx.clip()
-let glint = CGGradient(colorsSpace: cs, colors: [rgb(255, 255, 255, 0.35), rgb(255, 255, 255, 0)] as CFArray, locations: [0, 1])!
-ctx.drawRadialGradient(glint, startCenter: CGPoint(x: c.x - 170, y: c.y + 190), startRadius: 0,
-                       endCenter: CGPoint(x: c.x - 170, y: c.y + 190), endRadius: 240, options: [])
-ctx.restoreGState()
+/// The weave's repeat distance along one axis, found by matching a carbon-only patch against shifted copies.
+func weavePeriod(_ art: Pixels, dx: Int, dy: Int) -> Int {
+    var best = (error: Int.max, shift: 0)
+    for shift in 30...64 {
+        var error = 0
+        for y in 170..<330 { for x in 170..<330 {
+            let e = art.luma(x, y) - art.luma(x + dx * shift, y + dy * shift)
+            error += e * e
+        } }
+        if error < best.error { best = (error, shift) }
+    }
+    return best.shift
+}
 
-let image = ctx.makeImage()!
-let rep = NSBitmapImageRep(cgImage: image)
-try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))
-print("wrote \(out)")
+/// Returns a full-bleed square with `margin` extra pixels of carbon fiber on every side of the artwork.
+func fullBleed(_ art: Pixels, margin: Int) -> Pixels {
+    let n = art.size
+    let inset = insetDistance(art)
+    let px = weavePeriod(art, dx: 1, dy: 0), py = weavePeriod(art, dx: 0, dy: 1)
+    print("weave repeats every \(px)x\(py) px")
+    let rim: Float = 30, feather: Float = 10
+    let dialRadius = 0.457 * Double(n)   // includes the turret tabs on the dial's outer edge
+
+    // Clean carbon: inside the rim and outside the dial.
+    func isCarbon(_ x: Int, _ y: Int) -> Bool {
+        guard x >= 0, y >= 0, x < n, y < n, inset[y * n + x] >= rim + feather else { return false }
+        return hypot(Double(x) - Double(n) / 2, Double(y) - Double(n) / 2) > dialRadius
+    }
+    // Whole-weave steps toward the center, nearest first, so copied checks line up with their neighbors.
+    let reach = (margin + 400) / min(px, py) + 1
+    let steps = (0...reach).flatMap { i in (0...reach).map { j in (i, j) } }
+        .sorted { hypot(Double($0.0 * px), Double($0.1 * py)) < hypot(Double($1.0 * px), Double($1.1 * py)) }
+
+    var out = Pixels(size: n + margin * 2)
+    for oy in 0..<out.size {
+        for ox in 0..<out.size {
+            let x = ox - margin, y = oy - margin, o = (oy * out.size + ox) * 4
+            let inArt = x >= 0 && y >= 0 && x < n && y < n
+            let depth = inArt ? inset[y * n + x] : 0
+            let keep = min(max((depth - rim) / feather, 0), 1)   // 0 = all fill, 1 = all artwork
+            if keep == 1 {
+                for c in 0..<3 { out.data[o + c] = art.data[(y * n + x) * 4 + c] }
+                continue
+            }
+            let sx = x < n / 2 ? px : -px, sy = y < n / 2 ? py : -py
+            guard let step = steps.first(where: { isCarbon(x + $0.0 * sx, y + $0.1 * sy) })
+            else { fatalError("No carbon to copy for \(x),\(y)") }
+            let from = ((y + step.1 * sy) * n + x + step.0 * sx) * 4
+            for c in 0..<3 {
+                let fill = Float(art.data[from + c])
+                let own = inArt ? Float(art.data[(y * n + x) * 4 + c]) : fill
+                out.data[o + c] = UInt8((own * keep + fill * (1 - keep)).rounded())
+            }
+        }
+    }
+    return out
+}
+
+let art = load("coldbore-brand/coldbore-icon.jpeg")
+let icon = fullBleed(art, margin: 0)
+write(icon, side: 1024, to: "BallisticsCalculator/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+write(icon, side: 1024, to: "BallisticsWatch/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+write(icon, side: 512, to: "web/public/icon-512.png")
+write(icon, side: 192, to: "web/public/icon-192.png")
+write(icon, side: 180, to: "web/public/icon-180.png")
+write(icon, side: 64, to: "web/public/favicon.png")
+// Android may crop a maskable icon to the middle 80%, so this one gets extra background around the dial.
+write(fullBleed(art, margin: art.size / 8), side: 512, to: "web/public/icon-maskable-512.png")

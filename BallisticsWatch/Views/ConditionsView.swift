@@ -39,7 +39,7 @@ struct ConditionsView: View {
                     Label("Refresh", systemImage: "arrow.clockwise").frame(maxWidth: .infinity)
                 }
                 .controlSize(.small)
-                Text("Elite Ballistics \(AppVersion.display)")
+                Text("ColdBore \(AppVersion.display)")
                     .font(.system(size: 10)).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
             }

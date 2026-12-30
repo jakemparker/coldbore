@@ -21,8 +21,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon-180.png', 'favicon.png'],
       manifest: {
-        name: 'Elite Ballistics',
-        short_name: 'Elite Ballistics',
+        name: 'ColdBore',
+        short_name: 'ColdBore',
         description: 'Ballistics calculator with live weather, compass, and BDC holdovers.',
         theme_color: '#1e1e1e',
         background_color: '#f2f2f7',
@@ -31,7 +31,7 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

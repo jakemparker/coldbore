@@ -2,7 +2,7 @@ import CoreText
 import SwiftUI
 import UIKit
 
-/// Elite Ballistics visual language (option B, technical-outfitter style):
+/// ColdBore visual language (option B, technical-outfitter style):
 /// heavy Roboto Condensed headings in sentence case, system text for spec notes,
 /// ink-black type and controls on white, blaze-orange accent, tan chips, near-square corners.
 enum Brand {
