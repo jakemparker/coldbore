@@ -5,6 +5,8 @@ All notable changes to ColdBore. Versions follow [Semantic Versioning](https://s
 One version number covers the iPhone, Apple Watch, and web apps; each entry notes which apps it touched.
 
 ## [Unreleased]
+
+## [1.9.0] — 2026-12-30
 ### Changed
 - **The app is now called ColdBore** (iPhone, Watch, web): the new name shows under the icon, inside the apps, and on
   shared range cards and backups. Saved profiles and equipment carry over, and older backup files still import.
@@ -13,11 +15,23 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - **Map card no longer covers the map** (iPhone): the "No shots yet" message and the selected shot's card now
   start as a slim bar at the bottom showing distance and direction to the pin; tap it to open the full card
   (result, notes, walking directions, delete) and tap the chevron to shrink it again.
-
+- **Docs match the code** (docs only): README and CLAUDE.md point to the solver's real location
+  (`Shared/Ballistics/`), describe the iOS tests accurately, and the README gains an Architecture section
+  (targets, `Shared/`, data sources, web port).
+### Fixed
+- **Compass follows true north on the watch** (Watch): bearings could stay on magnetic north, off by the local
+  declination (10–15° in much of the West), without saying so. The compass page now reads true north once GPS has a fix
+  and shows True or Mag.
+- **Compass works with the phone held upright** (iPhone): raise the phone and the bearing follows the back camera; hold
+  it flat and it follows the top edge, as before. The caption under the bearing says which.
+- **Compass accuracy warnings** (iPhone, Watch): both apps now allow the system's calibration prompt and warn when the
+  compass is worse than ±15°.
+- **Profiles the watch can't get are marked** (iPhone): a profile missing a rifle, scope or cartridge isn't sent to the
+  watch, and the Profiles list now says so.
+- **Less battery use** (iPhone, Watch): GPS and the compass stop while the app is in the background.
 ### Added
 - **Claude Code pull request review** (CI only): non-draft PRs get an automatic review, `@claude` mentions get a
   reply, and automated back-and-forth with Grok Bot stops after two critique rounds. See `.github/CLAUDE_REVIEW.md`.
-
 - **Phone and web solvers are checked against the same numbers** (tests and CI only): the reference
   trajectories moved to `fixtures/solver-reference.json`, a new Swift test checks the iPhone/Watch solver against
   them as the web tests already did, and GitHub Actions runs both test suites on pull requests. No change to
@@ -26,10 +40,6 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
   expected trajectories from py-ballisticcalc (G1, G7 and thin-air cases to 1000 yd) and Hornady's published
   table for its 6.5 Creedmoor 140 gr ELD Match. Both the iPhone and web solvers match them within the stated
   tolerances. No change to any results.
-### Changed
-- **Docs match the code** (docs only): README and CLAUDE.md point to the solver's real location
-  (`Shared/Ballistics/`), describe the iOS tests accurately, and the README gains an Architecture section
-  (targets, `Shared/`, data sources, web port).
 
 ## [1.8.3] — 2026-11-16
 ### Fixed
@@ -121,6 +131,7 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 - iPhone app: rifle/scope/cartridge profiles, point-mass G1/G7 solver, live weather, compass shot direction,
   Vortex Dead-Hold BDC holds, range card, app icon.
 
+[1.9.0]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.3...v1.9.0
 [1.8.3]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/jakemparker/elite-ballistics/compare/v1.8.0...v1.8.1
