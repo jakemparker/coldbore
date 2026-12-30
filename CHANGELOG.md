@@ -6,6 +6,8 @@ One version number covers the iPhone, Apple Watch, and web apps; each entry note
 
 ## [Unreleased]
 ### Changed
+- **New ColdBore app icon** (iPhone, Watch, web): replaces the old scope icon. Android home-screen icons get their own
+  version with more background, so the dial isn't cropped. The README has the ColdBore banner.
 - **Map card no longer covers the map** (iPhone): the "No shots yet" message and the selected shot's card now
   start as a slim bar at the bottom showing distance and direction to the pin; tap it to open the full card
   (result, notes, walking directions, delete) and tap the chevron to shrink it again.

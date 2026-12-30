@@ -1,4 +1,8 @@
-# Elite Ballistics (iOS)
+![ColdBore: Precision Ballistics Calculator](coldbore-brand/coldbore-banner.jpeg)
+
+# ColdBore
+
+Precision ballistics calculator for iPhone, Apple Watch and the web. Formerly Elite Ballistics.
 
 SwiftUI + SwiftData app that combines a saved **rifle + scope + cartridge** profile with live weather and compass direction to produce a firing solution.
 
@@ -25,7 +29,7 @@ Point-mass 3-DOF trajectory with RK4 integration against the standard G1/G7 drag
 
 Source files: `Shared/Ballistics/` (used by both the iPhone and Watch apps). Tests in `BallisticsCalculatorTests/` check the solver's behavior (zero, wind direction, thinner air, spin drift, Coriolis) and compare results with approximate published values using wide ranges, for example 30.0–32.5 MOA of drop at 1000 yd for a 6.5 Creedmoor 140 gr load. They aren't yet checked against a cited reference table.
 
-The app icon is drawn in code by `design/AppIcon.swift`. To redraw it, run `swift design/AppIcon.swift BallisticsCalculator/Assets.xcassets/AppIcon.appiconset/AppIcon.png`.
+The brand artwork is in `coldbore-brand/`. `design/AppIcon.swift` builds the iPhone, Watch and web icons from `coldbore-icon.jpeg`. To rebuild them, run `swift design/AppIcon.swift` from the repository root.
 
 ## Web version
 `web/` is a React + Vite port of the app, deployed at **https://elite-ballistics.vercel.app**. It can be installed to a phone's home screen and works offline.
